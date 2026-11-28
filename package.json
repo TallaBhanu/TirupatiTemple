@@ -12,7 +12,8 @@
     "test:smoke": "playwright test --trace off",
     "data:dem": "node tools/fetch-dem.mjs",
     "data:osm": "node tools/fetch-osm.mjs",
-    "data": "node tools/fetch-dem.mjs && node tools/fetch-osm.mjs"
+    "data": "node tools/fetch-dem.mjs && node tools/fetch-osm.mjs",
+    "build:artifact": "npm run build && node tools/build-artifact.mjs"
   },
   "dependencies": {
     "three": "^0.170.0"

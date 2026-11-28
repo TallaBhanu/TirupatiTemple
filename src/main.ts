@@ -12,6 +12,7 @@ import { FreeFlyCamera } from './camera/freefly';
 import { Hud } from './ui/hud';
 import { Labels } from './ui/labels';
 import { MapView } from './ui/mapview';
+import { TouchControls, isTouchDevice } from './ui/touch';
 
 declare global {
   interface Window { __game?: Record<string, unknown> }
@@ -22,11 +23,15 @@ const loadMsg = document.getElementById('loading-msg')!;
 const ui = document.getElementById('ui')!;
 const setMsg = (m: string) => { loadMsg.textContent = m; };
 
+const touch = isTouchDevice();
+if (touch) document.documentElement.classList.add('is-touch');
+// Tablets and phones: cap the device pixel ratio (Retina at 2× costs 4× the pixels).
+const maxDpr = touch ? 1.25 : 2;
 let presetName: PresetName = loadPresetName();
 let preset = PRESETS[presetName];
 
 const renderer = new THREE.WebGLRenderer({ antialias: preset.antialias, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * preset.pixelRatio);
+renderer.setPixelRatio(Math.min(devicePixelRatio, maxDpr) * preset.pixelRatio);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.62;
@@ -74,6 +79,11 @@ async function start() {
     fly.lookAt(new THREE.Vector3(l.x, l.y + 5, l.z));
     hud.flash(l.name);
   };
+  map.onClose = () => input.press('KeyM');
+  if (touch) {
+    new TouchControls(ui, renderer.domElement, input, bookmarks.map((l, i) => ({ label: l!.name, code: `Digit${i + 1}` })));
+    hud.setTouchHelp();
+  }
 
   // Prime the streaming around the start point before showing the world.
   const primeStart = performance.now();
@@ -105,7 +115,7 @@ async function start() {
       preset = PRESETS[presetName];
       savePresetName(presetName);
       world.setPreset(preset);
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * preset.pixelRatio);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, maxDpr) * preset.pixelRatio);
       sky.setShadows(preset.shadowMap, preset.shadowExtent);
       hud.flash(`Graphics: ${presetName}`);
     }

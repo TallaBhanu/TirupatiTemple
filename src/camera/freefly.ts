@@ -34,7 +34,11 @@ export class FreeFlyCamera {
     if (i.down('KeyA') || i.down('ArrowLeft')) want.sub(right);
     if (i.down('Space') || i.down('KeyE')) want.y += 1;
     if (i.down('KeyC') || i.down('KeyQ')) want.y -= 1;
-    if (want.lengthSq() > 0) want.normalize().multiplyScalar(this.speed * (i.down('ShiftLeft') || i.down('ShiftRight') ? 4 : 1));
+    // Touch joystick and lift buttons (analog).
+    want.addScaledVector(fwd, i.axisY).addScaledVector(right, i.axisX);
+    want.y += i.axisUp;
+    if (want.lengthSq() > 1) want.normalize();
+    if (want.lengthSq() > 0) want.multiplyScalar(this.speed * (i.down('ShiftLeft') || i.down('ShiftRight') ? 4 : 1));
     this.velocity.lerp(want, 1 - Math.exp(-dt * 6));
     const p = this.camera.position.addScaledVector(this.velocity, dt);
     const m = this.hf.meta;

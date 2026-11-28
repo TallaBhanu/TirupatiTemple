@@ -23,6 +23,12 @@ export class Hud {
     this.help.innerHTML = `<b>Free-fly camera (Phase 1)</b><br>Click to look · <kbd>W A S D</kbd> move · <kbd>Space</kbd>/<kbd>E</kbd> up · <kbd>C</kbd>/<kbd>Q</kbd> down<br><kbd>Shift</kbd> fast · scroll = speed · <kbd>M</kbd> map · <kbd>1</kbd>–<kbd>9</kbd> jump to places<br><kbd>T</kbd> time of day · <kbd>G</kbd> graphics · <kbd>L</kbd> labels · <kbd>F3</kbd> debug · <kbd>H</kbd> hide help`;
   }
 
+  setTouchHelp() {
+    this.help.innerHTML = `<b>Free-fly camera (Phase 1)</b><br>Left stick: fly · drag the view: look · ▲ ▼ up and down<br>Fast: 4× speed · Map: tap a spot to fly there · Places: jump<br><span class="dismiss">Tap here to hide</span>`;
+    this.help.classList.add('touchable');
+    this.help.addEventListener('click', () => this.help.classList.add('hidden'));
+  }
+
   toggleHelp() { this.help.classList.toggle('hidden'); }
 
   nearestPlace(x: number, z: number) {

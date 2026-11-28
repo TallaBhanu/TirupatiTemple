@@ -7,15 +7,15 @@ import { Waters, type WaterData } from './water';
 import { buildTerrainArrays } from './terrain';
 
 type Msg =
-  | { type: 'init'; base: string }
+  | { type: 'init'; base: string; heightFile?: string }
   | { type: 'build'; id: number; x0: number; z0: number; size: number; cells: number };
 
 let hf: HeightField | null = null;
 let init: Promise<void> | null = null;
 
-function setup(base: string) {
+function setup(base: string, heightFile = 'height.bin') {
   init ??= (async () => {
-    const field = await HeightField.load(base);
+    const field = await HeightField.load(base, heightFile);
     const get = async <T>(f: string, fb: T): Promise<T> => {
       try { const r = await fetch(base + f); return r.ok ? ((await r.json()) as T) : fb; } catch { return fb; }
     };
@@ -32,8 +32,12 @@ const post = (msg: unknown, transfer: Transferable[] = []) => (self as unknown a
 
 self.onmessage = async (e: MessageEvent<Msg>) => {
   const m = e.data;
-  if (m.type === 'init') { await setup(m.base); post({ type: 'ready' }); return; }
-  await init;
-  const a = buildTerrainArrays(hf!, m.x0, m.z0, m.size, m.cells);
-  post({ type: 'built', id: m.id, ...a }, [a.pos.buffer, a.nrm.buffer, a.idx.buffer]);
+  try {
+    if (m.type === 'init') { await setup(m.base, m.heightFile); post({ type: 'ready' }); return; }
+    await init;
+    const a = buildTerrainArrays(hf!, m.x0, m.z0, m.size, m.cells);
+    post({ type: 'built', id: m.id, ...a }, [a.pos.buffer, a.nrm.buffer, a.idx.buffer]);
+  } catch (err) {
+    post({ type: 'error', message: String((err as Error)?.message ?? err) });
+  }
 };

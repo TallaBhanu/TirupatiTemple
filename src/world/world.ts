@@ -68,8 +68,10 @@ export class World {
   async load(onProgress: (msg: string) => void) {
     const base = './data/world/';
     onProgress('Loading terrain (Copernicus GLO-30)…');
-    this.startWorkers(new URL(base, location.href).href);
-    this.hf = await HeightField.load(base);
+    // The artifact build sets window.__heightFile (static hosts that refuse .bin get a .wasm copy).
+    const heightFile = (window as unknown as { __heightFile?: string }).__heightFile ?? 'height.bin';
+    this.startWorkers(new URL(base, location.href).href, heightFile);
+    this.hf = await HeightField.load(base, heightFile);
     onProgress('Loading OpenStreetMap data…');
     const [roads, buildings, water, landuse, pois] = await Promise.all([
       json<RoadData[]>(base + 'roads.json', []), json<BuildingData[]>(base + 'buildings.json', []),
@@ -95,20 +97,34 @@ export class World {
     this.createTiles();
   }
 
-  private startWorkers(absBase: string) {
+  private workersStarted = 0;
+  private startWorkers(absBase: string, heightFile: string) {
+    this.workersStarted = performance.now();
     const n = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 2));
     for (let i = 0; i < n; i++) {
       try {
         const w = new Worker(new URL('./terrain.worker.ts', import.meta.url), { type: 'module' });
         w.onmessage = (e) => this.onWorker(e.data);
-        w.onerror = (e) => console.error('[world] terrain worker error', e.message);
-        w.postMessage({ type: 'init', base: absBase });
+        // If a host blocks module workers (or one crashes), fall back to building on the main thread.
+        w.onerror = (e) => { console.warn('[world] terrain worker failed; using the main thread', e.message); this.dropWorkers(); };
+        w.postMessage({ type: 'init', base: absBase, heightFile });
         this.workers.push(w);
       } catch (e) { console.warn('[world] workers unavailable, building terrain on the main thread', e); break; }
     }
   }
 
-  private onWorker(m: { type: string; id?: number } & Partial<TerrainArrays>) {
+  private workersReady = 0;
+  private dropWorkers() {
+    for (const w of this.workers) w.terminate();
+    this.workers = [];
+    for (const { chunk } of this.pending.values()) chunk.pendingLod = 0;
+    this.pending.clear();
+    this.inflight = 0;
+  }
+
+  private onWorker(m: { type: string; id?: number; message?: string } & Partial<TerrainArrays>) {
+    if (m.type === 'ready') { this.workersReady++; return; }
+    if (m.type === 'error') { console.warn('[world] terrain worker error:', m.message); this.dropWorkers(); return; }
     if (m.type !== 'built' || !m.id) return;
     this.inflight--;
     const job = this.pending.get(m.id);
@@ -214,6 +230,8 @@ export class World {
   get idle() { return this.stats.queue === 0; } // -1 until the first update
 
   private buildChunkTerrain(c: Chunk, cells: number) {
+    // Give workers 20 s to load their data; if none is ready by then, build here instead.
+    if (this.workers.length && !this.workersReady && performance.now() - this.workersStarted > 20000) this.dropWorkers();
     if (this.workers.length) {
       if (this.inflight >= this.workers.length * 3) return; // back-pressure: try again next frame
       const id = this.nextJob++;

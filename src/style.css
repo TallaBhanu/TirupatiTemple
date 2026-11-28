@@ -1,3 +1,4 @@
+:root { color-scheme: dark; }
 :root { --ink: #1f1a14; --gold: #c9971c; --panel: rgba(20, 16, 12, 0.62); --panel-ink: #f6efe2; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1d20; font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Telugu", sans-serif; color: var(--panel-ink); }
@@ -42,3 +43,40 @@ kbd { background: rgba(255,255,255,.15); border-radius: 4px; padding: 0 5px; fon
   .minimap { width: 140px; height: 140px; }
   .hud-help { display: none; }
 }
+
+/* Safe areas (iPad / phone notches and home indicator). */
+.hud-loc { left: calc(16px + env(safe-area-inset-left, 0px)); top: calc(16px + env(safe-area-inset-top, 0px)); }
+.minimap { right: calc(16px + env(safe-area-inset-right, 0px)); top: calc(16px + env(safe-area-inset-top, 0px)); }
+.hud-help { left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+#app canvas { touch-action: none; }
+html, body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* Touch controls */
+.touch { position: absolute; inset: 0; pointer-events: none; }
+#ui .touch * { pointer-events: auto; }
+.tbtn { font: 600 15px/1 system-ui, -apple-system, sans-serif; color: var(--panel-ink); background: rgba(20, 16, 12, 0.55); border: 1.5px solid rgba(255, 255, 255, 0.35); border-radius: 12px; min-width: 56px; min-height: 48px; padding: 0 14px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); touch-action: none; }
+.tbtn.on { background: rgba(201, 151, 28, 0.75); }
+.tbtn.active { border-color: #f3d27a; color: #f3d27a; }
+.tbtn:focus-visible { outline: 2px solid #f3d27a; outline-offset: 2px; }
+.stick { position: absolute; left: calc(28px + env(safe-area-inset-left, 0px)); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); width: 150px; height: 150px; border-radius: 50%; background: rgba(20, 16, 12, 0.35); border: 2px solid rgba(255, 255, 255, 0.35); touch-action: none; }
+.stick-knob { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(243, 210, 122, 0.85); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); pointer-events: none !important; }
+.tbtns { position: absolute; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: flex-end; gap: 12px; }
+.tlift { display: flex; flex-direction: column; gap: 12px; }
+.tlift .tbtn { width: 72px; height: 72px; font-size: 26px; border-radius: 50%; padding: 0; }
+.tmenu { display: flex; flex-direction: column; gap: 8px; }
+.tplaces { position: absolute; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(200px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; width: min(560px, calc(100vw - 40px)); }
+.tplaces .tbtn { text-align: left; font-weight: 500; font-size: 14px; padding: 10px 12px; }
+.is-touch .hud-help { bottom: calc(196px + env(safe-area-inset-bottom, 0px)); pointer-events: auto; max-width: 360px; }
+.hud-help .dismiss { opacity: .7; text-decoration: underline; }
+.map-btns { position: absolute; right: 12px; top: 8px; z-index: 2; display: flex; gap: 8px; }
+.map-full .tbtn { pointer-events: auto; }
+.is-touch .hud-debug { top: 252px; }
+@media (max-width: 640px) {
+  .is-touch .hud-loc { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto; right: 170px; }
+  .stick { width: 120px; height: 120px; }
+  .tmenu .tbtn { min-height: 40px; min-width: 64px; font-size: 13px; }
+}
+#ui > .hud-help.touchable { pointer-events: auto; }
+.tplaces[hidden] { display: none; }
+.tplaces { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); right: calc(290px + env(safe-area-inset-right, 0px)); width: min(400px, calc(100vw - 330px)); grid-template-columns: 1fr 1fr; }
+@media (max-width: 760px) { .tplaces { right: calc(20px + env(safe-area-inset-right, 0px)); bottom: auto; top: calc(80px + env(safe-area-inset-top, 0px)); width: calc(100vw - 40px); } }

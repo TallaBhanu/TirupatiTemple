@@ -4,6 +4,8 @@ export class Input {
   readonly keys = new Set<string>();
   private pressed = new Set<string>();
   mouseDX = 0; mouseDY = 0; wheel = 0;
+  /** Analog axes from the touch joystick (-1..1): strafe right, forward, and up. */
+  axisX = 0; axisY = 0; axisUp = 0;
   locked = false;
   private dragging = false;
 
@@ -25,6 +27,11 @@ export class Input {
     addEventListener('mouseup', () => { this.dragging = false; });
     el.addEventListener('wheel', (e) => { this.wheel += Math.sign(e.deltaY); e.preventDefault(); }, { passive: false });
   }
+
+  /** Simulated key tap (on-screen buttons). */
+  press(code: string) { this.pressed.add(code); }
+  /** Simulated held key (on-screen buttons). */
+  hold(code: string, on: boolean) { if (on) this.keys.add(code); else this.keys.delete(code); }
 
   down(code: string) { return this.keys.has(code); }
   /** True once per key press. */

@@ -27,10 +27,15 @@ export class HeightField {
     this.denoise();
   }
 
-  static async load(base = './data/world/'): Promise<HeightField> {
+  /** `file` is height.bin normally; hosted builds that can't serve .bin pass height.wasm (same bytes). */
+  static async load(base = './data/world/', file = 'height.bin'): Promise<HeightField> {
     const [meta, buf] = await Promise.all([
       fetch(base + 'height.json').then((r) => r.json()),
-      fetch(base + 'height.bin').then((r) => r.arrayBuffer()),
+      // Some static hosts refuse .bin; the artifact build also publishes the same bytes as .wasm.
+      fetch(base + file).then((r) => (r.ok || file !== 'height.bin' ? r : fetch(base + 'height.wasm'))).then((r) => {
+        if (!r.ok) throw new Error(`height data: HTTP ${r.status}`);
+        return r.arrayBuffer();
+      }),
     ]);
     return new HeightField(meta, new Uint16Array(buf));
   }

@@ -13,12 +13,14 @@ export class MapView {
   open = false;
   private zoom = 1; private cx = 0; private cz = 0;
   onTeleport: ((x: number, z: number) => void) | null = null;
+  onClose: (() => void) | null = null;
 
   constructor(private world: World, root: HTMLElement) {
     this.base = this.render();
     this.full = document.createElement('div');
     this.full.className = 'map-full hidden';
-    this.full.innerHTML = '<div class="map-title">Tirumala – Tirupati <span>click to fly there · scroll to zoom · drag to pan · M to close</span></div>';
+    this.full.innerHTML = '<div class="map-title">Tirumala – Tirupati <span>tap or click to fly there · pinch or scroll to zoom · drag to pan</span></div>'
+      + '<div class="map-btns"><button type="button" class="tbtn" data-z="out" aria-label="Zoom out">−</button><button type="button" class="tbtn" data-z="in" aria-label="Zoom in">+</button><button type="button" class="tbtn" data-z="close" aria-label="Close map">Close</button></div>';
     this.fullCanvas = document.createElement('canvas');
     this.full.appendChild(this.fullCanvas);
     root.appendChild(this.full);
@@ -97,24 +99,52 @@ export class MapView {
   }
 
   private bindFull() {
+    const clampZoom = (z: number) => Math.max(0.6, Math.min(12, z));
+    this.full.querySelectorAll<HTMLButtonElement>('.map-btns button').forEach((b) => b.addEventListener('click', () => {
+      const z = b.dataset.z;
+      if (z === 'in') this.zoom = clampZoom(this.zoom * 1.4);
+      else if (z === 'out') this.zoom = clampZoom(this.zoom / 1.4);
+      else this.onClose?.();
+    }));
+    const c = this.fullCanvas;
+    c.style.touchAction = 'none';
+    c.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom = clampZoom(this.zoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2)); }, { passive: false });
+    // Pointer events cover mouse, pen and touch: one pointer pans (or taps to fly), two pinch-zoom.
+    const pts = new Map<number, { x: number; y: number }>();
     let drag: { x: number; y: number; cx: number; cz: number; moved: boolean } | null = null;
-    this.fullCanvas.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom = Math.max(0.6, Math.min(12, this.zoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2))); }, { passive: false });
-    this.fullCanvas.addEventListener('mousedown', (e) => { drag = { x: e.clientX, y: e.clientY, cx: this.cx, cz: this.cz, moved: false }; });
-    addEventListener('mousemove', (e) => {
+    let pinch: { d: number; zoom: number } | null = null;
+    const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    c.addEventListener('pointerdown', (e) => {
+      c.setPointerCapture(e.pointerId);
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 1) drag = { x: e.clientX, y: e.clientY, cx: this.cx, cz: this.cz, moved: false };
+      else if (pts.size === 2) { pinch = { d: dist(), zoom: this.zoom }; if (drag) drag.moved = true; }
+    });
+    c.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && pts.size >= 2) { this.zoom = clampZoom(pinch.zoom * (dist() / Math.max(1, pinch.d))); return; }
       if (!drag) return;
       const s = this.fullScale();
-      if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 4) drag.moved = true;
+      if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 6) drag.moved = true;
       this.cx = drag.cx - (e.clientX - drag.x) / s; this.cz = drag.cz - (e.clientY - drag.y) / s;
     });
-    addEventListener('mouseup', (e) => {
-      if (drag && !drag.moved && this.open) {
-        const r = this.fullCanvas.getBoundingClientRect();
-        const s = this.fullScale();
-        const x = this.cx + (e.clientX - r.left - r.width / 2) / s, z = this.cz + (e.clientY - r.top - r.height / 2) / s;
-        this.onTeleport?.(x, z);
+    const up = (e: PointerEvent) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      if (pts.size < 2) pinch = null;
+      if (pts.size === 0) {
+        if (drag && !drag.moved && this.open && e.type === 'pointerup') {
+          const r = c.getBoundingClientRect();
+          const s = this.fullScale();
+          const x = this.cx + (e.clientX - r.left - r.width / 2) / s, z = this.cz + (e.clientY - r.top - r.height / 2) / s;
+          this.onTeleport?.(x, z);
+        }
+        drag = null;
       }
-      drag = null;
-    });
+    };
+    c.addEventListener('pointerup', up);
+    c.addEventListener('pointercancel', up);
   }
 
   private fullScale() { // CSS px per metre

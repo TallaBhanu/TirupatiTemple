@@ -33,6 +33,10 @@
 
 ## How to try it
 
+**Online (iPad, phone or desktop):** https://claude.ai/artifact/SXsqzx147XxcFrz57dD8eb (private to the owner until shared). On touch screens: left stick to fly, drag the view to look, ▲ ▼ to go up and down, and buttons for Fast, Map, Places, Time, Quality and Labels. Rebuild the hosted copy with `npm run build:artifact` (writes `dist/artifact.html` and `dist/artifact-files.json`).
+
+**Locally:**
+
 ```bash
 npm install
 npm run dev          # open http://localhost:5173
