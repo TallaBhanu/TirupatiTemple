@@ -1,0 +1,22 @@
+{
+  "fetched": "2026-11-28T07:16:20.211Z",
+  "bbox": {
+    "south": 13.59,
+    "west": 79.29,
+    "north": 13.735,
+    "east": 79.47
+  },
+  "origin": {
+    "lat": 13.6833,
+    "lon": 79.3472,
+    "note": "Approximate Ananda Nilayam position; TODO-VERIFY against survey data."
+  },
+  "licence": "ODbL 1.0, © OpenStreetMap contributors",
+  "counts": {
+    "roads": 7826,
+    "buildings": 2478,
+    "water": 101,
+    "landuse": 326,
+    "pois": 991
+  }
+}

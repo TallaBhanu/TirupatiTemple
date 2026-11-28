@@ -1,0 +1,427 @@
+{
+  "_comment": "Landmarks shown on the map and as labels. Position priority: (1) lat/lon with verified=true, (2) the first OpenStreetMap feature whose name matches one of `osm` (case-insensitive regex), (3) the fallback lat/lon (TODO-VERIFY). The resolved source is shown in the debug panel (F3).",
+  "landmarks": [
+    {
+      "id": "temple",
+      "name": "Sri Venkateswara Swamy Temple",
+      "te": "శ్రీ వేంకటేశ్వర స్వామి ఆలయం",
+      "group": "temple",
+      "lat": 13.6833,
+      "lon": 79.3472,
+      "verified": false,
+      "osm": [
+        "^(sri )?venkateswara (swamy )?temple$",
+        "tirumala (venkateswara )?temple",
+        "^sri venkateswara swamy vari temple",
+        "శ్రీ వేంకటేశ్వర స్వామి"
+      ],
+      "info": "The main temple on Venkatadri. Its gold-plated vimana, the Ananda Nilayam, rises over the sanctum."
+    },
+    {
+      "id": "mahadwaram",
+      "name": "Mahadwara Gopuram",
+      "te": "మహాద్వార గోపురం",
+      "group": "temple",
+      "lat": 13.6833,
+      "lon": 79.3482,
+      "verified": false,
+      "osm": [
+        "mahadwar",
+        "raj ?gopuram"
+      ],
+      "info": "The main entrance tower of the temple, facing east."
+    },
+    {
+      "id": "pushkarini",
+      "name": "Swami Pushkarini",
+      "te": "స్వామి పుష్కరిణి",
+      "group": "temple",
+      "lat": 13.6842,
+      "lon": 79.3481,
+      "verified": false,
+      "osm": [
+        "pushkarini",
+        "pushkarani"
+      ],
+      "info": "The sacred temple tank (koneru) beside the temple, with stone steps on all sides and a central mandapam."
+    },
+    {
+      "id": "varaha",
+      "name": "Sri Varaha Swamy Temple",
+      "te": "శ్రీ వరాహ స్వామి ఆలయం",
+      "group": "temple",
+      "lat": 13.6847,
+      "lon": 79.3476,
+      "verified": false,
+      "osm": [
+        "varaha"
+      ],
+      "info": "On the bank of the Swami Pushkarini. Traditionally pilgrims visit Sri Varaha Swamy before the main temple."
+    },
+    {
+      "id": "bedi-anjaneya",
+      "name": "Bedi Anjaneya Swamy Temple",
+      "te": "బేడి ఆంజనేయ స్వామి",
+      "group": "temple",
+      "lat": 13.6833,
+      "lon": 79.3486,
+      "verified": false,
+      "osm": [
+        "bedi anjaneya",
+        "bedi aanjaneya"
+      ],
+      "info": "Faces the main temple's entrance across the street."
+    },
+    {
+      "id": "akhilandam",
+      "name": "Akhilandam",
+      "te": "అఖిలాండం",
+      "group": "temple",
+      "lat": 13.68337,
+      "lon": 79.34877,
+      "verified": false,
+      "osm": [
+        "akhilandam"
+      ],
+      "info": "In front of the temple, where pilgrims break coconuts and light camphor.",
+      "note": "TODO-VERIFY: not in OSM; placed between the Mahadwara Gopuram (OSM 'Raj Gopuram Tirumala') and Bedi Anjaneya temple."
+    },
+    {
+      "id": "vqc1",
+      "name": "Vaikuntam Queue Complex I",
+      "te": "వైకుంఠం క్యూ కాంప్లెక్స్ 1",
+      "group": "temple",
+      "lat": 13.6855,
+      "lon": 79.3505,
+      "verified": false,
+      "osm": [
+        "vaikuntam queue complex[- ]*(1|i)\\b",
+        "vqc[- ]*(1|i)\\b"
+      ],
+      "info": "Waiting halls with compartments, screens and corridors that lead pilgrims to the temple for darshan."
+    },
+    {
+      "id": "vqc2",
+      "name": "Vaikuntam Queue Complex II",
+      "te": "వైకుంఠం క్యూ కాంప్లెక్స్ 2",
+      "group": "temple",
+      "lat": 13.687,
+      "lon": 79.352,
+      "verified": false,
+      "osm": [
+        "vaikuntam queue complex[- ]*(2|ii)\\b",
+        "vqc[- ]*(2|ii)\\b"
+      ],
+      "info": "The second queue complex, with more waiting compartments."
+    },
+    {
+      "id": "laddu",
+      "name": "Laddu Prasadam Counters",
+      "te": "లడ్డు ప్రసాదం కౌంటర్లు",
+      "group": "temple",
+      "lat": 13.6845,
+      "lon": 79.349,
+      "verified": false,
+      "osm": [
+        "laddu"
+      ],
+      "info": "Where pilgrims collect the Tirupati laddu prasadam."
+    },
+    {
+      "id": "kalyanakatta",
+      "name": "Kalyana Katta",
+      "te": "కళ్యాణ కట్ట",
+      "group": "temple",
+      "lat": 13.682,
+      "lon": 79.3525,
+      "verified": false,
+      "osm": [
+        "kalyana ?katta"
+      ],
+      "info": "Halls where pilgrims offer their hair (tonsure) as a vow."
+    },
+    {
+      "id": "annaprasadam",
+      "name": "Tarigonda Vengamamba Annaprasadam Complex",
+      "te": "తరిగొండ వెంగమాంబ అన్నప్రసాద భవనం",
+      "group": "temple",
+      "lat": 13.6828,
+      "lon": 79.351,
+      "verified": false,
+      "osm": [
+        "vengamamba",
+        "anna ?prasad"
+      ],
+      "info": "The free-meals hall named after the poet-saint Matrusri Tarigonda Vengamamba."
+    },
+    {
+      "id": "museum",
+      "name": "Srivari Museum",
+      "te": "శ్రీవారి మ్యూజియం",
+      "group": "temple",
+      "lat": 13.684,
+      "lon": 79.346,
+      "verified": false,
+      "osm": [
+        "srivari museum",
+        "s\\.?v\\.? museum",
+        "sri venkateswara museum"
+      ],
+      "info": "TTD museum of the temple's art and history.",
+      "note": "TODO-VERIFY: matched to OSM 'Sri Venkateswara Museum'; confirm this is the Srivari Museum."
+    },
+    {
+      "id": "cro",
+      "name": "Central Reception Office (CRO)",
+      "te": "కేంద్రీయ విచారణ కార్యాలయం",
+      "group": "plateau",
+      "lat": 13.68,
+      "lon": 79.351,
+      "verified": false,
+      "osm": [
+        "central reception",
+        "^cro\\b"
+      ],
+      "info": "Where accommodation on the hill is allotted."
+    },
+    {
+      "id": "tirumala-bus",
+      "name": "Tirumala Bus Stand",
+      "te": "తిరుమల బస్ స్టాండ్",
+      "group": "plateau",
+      "lat": 13.6805,
+      "lon": 79.353,
+      "verified": false,
+      "osm": [
+        "balaji bus station",
+        "bus station.*tirumala",
+        "tirumala.*bus (stand|station)"
+      ],
+      "info": "APSRTC buses up and down the ghat roads stop here.",
+      "osmKinds": [
+        "bus_station"
+      ]
+    },
+    {
+      "id": "silathoranam",
+      "name": "Silathoranam",
+      "te": "శిలాతోరణం",
+      "group": "plateau",
+      "lat": 13.6905,
+      "lon": 79.342,
+      "verified": false,
+      "osm": [
+        "sila ?thoranam",
+        "silatoranam"
+      ],
+      "info": "A natural rock arch, a rare geological formation."
+    },
+    {
+      "id": "padalu",
+      "name": "Srivari Padalu",
+      "te": "శ్రీవారి పాదాలు",
+      "group": "plateau",
+      "lat": 13.699,
+      "lon": 79.339,
+      "verified": false,
+      "osm": [
+        "srivari padalu",
+        "srivari paadalu",
+        "padalu"
+      ],
+      "info": "Revered footprints on a high point north of the temple.",
+      "note": "TODO-VERIFY: OSM has two features named Srivari Padalu; the one nearest the fallback is used."
+    },
+    {
+      "id": "papavinasanam",
+      "name": "Papavinasanam",
+      "te": "పాపవినాశనం",
+      "group": "plateau",
+      "lat": 13.711,
+      "lon": 79.331,
+      "verified": false,
+      "osm": [
+        "papavinasanam dam",
+        "papa ?vina?sa",
+        "papanasivam"
+      ],
+      "info": "A sacred waterfall and dam north of the temple."
+    },
+    {
+      "id": "akasaganga",
+      "name": "Akasa Ganga",
+      "te": "ఆకాశగంగ",
+      "group": "plateau",
+      "lat": 13.699,
+      "lon": 79.327,
+      "verified": false,
+      "osm": [
+        "^akasaganga$",
+        "aka?sa ?ganga"
+      ],
+      "info": "A sacred waterfall; its water is used in the temple's rituals."
+    },
+    {
+      "id": "japali",
+      "name": "Japali Theertham",
+      "te": "జాపాలి తీర్థం",
+      "group": "plateau",
+      "lat": 13.695,
+      "lon": 79.32,
+      "verified": false,
+      "osm": [
+        "japali"
+      ],
+      "info": "A Hanuman shrine and pond in the forest."
+    },
+    {
+      "id": "chakra",
+      "name": "Chakra Theertham",
+      "te": "చక్ర తీర్థం",
+      "group": "plateau",
+      "lat": 13.688,
+      "lon": 79.338,
+      "verified": false,
+      "osm": [
+        "chakra ?th?eertham"
+      ],
+      "info": "A sacred pool in a forested gorge near the temple."
+    },
+    {
+      "id": "gogarbham",
+      "name": "Gogarbham Dam & Park",
+      "te": "గోగర్భం డ్యామ్",
+      "group": "plateau",
+      "lat": 13.698,
+      "lon": 79.348,
+      "verified": false,
+      "osm": [
+        "gogarbh?a?m dam",
+        "gogarbh?a?m"
+      ],
+      "info": "A reservoir supplying Tirumala, with a garden park."
+    },
+    {
+      "id": "alipiri",
+      "name": "Alipiri",
+      "te": "అలిపిరి",
+      "group": "town",
+      "lat": 13.6495,
+      "lon": 79.405,
+      "verified": false,
+      "osm": [
+        "^alipiri$",
+        "alipiri (toll|check|gate|footpath|padala)",
+        "alipiri"
+      ],
+      "info": "The foot of the hills: the Garuda statue, the security checkpoint and the start of the Alipiri footpath."
+    },
+    {
+      "id": "garuda",
+      "name": "Alipiri Garuda Statue",
+      "te": "అలిపిరి గరుడ విగ్రహం",
+      "group": "town",
+      "lat": 13.6497,
+      "lon": 79.406,
+      "verified": false,
+      "osm": [
+        "garuda circle",
+        "garuda statue"
+      ],
+      "info": "The large Garuda statue at the Alipiri circle, at the foot of the ghat roads."
+    },
+    {
+      "id": "galigopuram",
+      "name": "Gali Gopuram",
+      "te": "గాలి గోపురం",
+      "group": "footpath",
+      "lat": 13.656,
+      "lon": 79.3955,
+      "verified": false,
+      "osm": [
+        "ga+li ?gopuram",
+        "kali gopuram"
+      ],
+      "info": "A gopuram along the Alipiri footpath."
+    },
+    {
+      "id": "srivarimettu",
+      "name": "Srivari Mettu",
+      "te": "శ్రీవారి మెట్టు",
+      "group": "footpath",
+      "lat": 13.645,
+      "lon": 79.353,
+      "verified": false,
+      "osm": [
+        "(sri|sree)? ?vaa?ri mettu",
+        "srivari mettu"
+      ],
+      "info": "The shorter stairway route up the hill."
+    },
+    {
+      "id": "kapila",
+      "name": "Kapila Theertham",
+      "te": "కపిల తీర్థం",
+      "group": "town",
+      "lat": 13.6556,
+      "lon": 79.4183,
+      "verified": false,
+      "osm": [
+        "^kapila ?th?eertham$",
+        "kapila ?th?eertham",
+        "kapileswara"
+      ],
+      "info": "A Shiva temple with a waterfall at the foot of the hills."
+    },
+    {
+      "id": "govindaraja",
+      "name": "Sri Govindaraja Swamy Temple",
+      "te": "శ్రీ గోవిందరాజ స్వామి ఆలయం",
+      "group": "town",
+      "lat": 13.6305,
+      "lon": 79.4205,
+      "verified": false,
+      "osm": [
+        "govindaraja ?swamy temple",
+        "govindarajaswamy temple",
+        "govindaraja"
+      ],
+      "info": "A major temple in Tirupati town, with a tall gopuram."
+    },
+    {
+      "id": "railway",
+      "name": "Tirupati Railway Station",
+      "te": "తిరుపతి రైల్వే స్టేషన్",
+      "group": "town",
+      "lat": 13.628,
+      "lon": 79.419,
+      "verified": false,
+      "osm": [
+        "^tirupati( main)?( railway)?( station)?$",
+        "tirupati main"
+      ],
+      "osmKinds": [
+        "station",
+        "train_station",
+        "railway"
+      ],
+      "info": "Tirupati's main railway station."
+    },
+    {
+      "id": "tiruchanur",
+      "name": "Sri Padmavathi Ammavari Temple, Tiruchanur",
+      "te": "శ్రీ పద్మావతి అమ్మవారి ఆలయం",
+      "group": "town",
+      "lat": 13.606,
+      "lon": 79.448,
+      "verified": false,
+      "osm": [
+        "padmavathi ammavari",
+        "padmavati ammavari",
+        "tiruchanur.*temple",
+        "padmavathi temple"
+      ],
+      "info": "The temple of Goddess Padmavathi at Tiruchanur."
+    }
+  ]
+}

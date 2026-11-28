@@ -1,0 +1,7 @@
+{
+  "_comment": "Play-area definition. Origin is the local tangent-plane origin: 1 unit = 1 metre, +X = east, -Z = north, +Y = up (metres above sea level). Edit bbox and re-run `npm run data`.",
+  "origin": { "lat": 13.68330, "lon": 79.34720, "note": "Approximate Ananda Nilayam position; TODO-VERIFY against survey data." },
+  "bbox": { "south": 13.590, "west": 79.290, "north": 13.735, "east": 79.470 },
+  "demSpacingMetres": 30,
+  "chunkSizeMetres": 512
+}

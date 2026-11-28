@@ -1,0 +1,44 @@
+:root { --ink: #1f1a14; --gold: #c9971c; --panel: rgba(20, 16, 12, 0.62); --panel-ink: #f6efe2; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1d20; font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Telugu", sans-serif; color: var(--panel-ink); }
+#app, #app canvas { position: fixed; inset: 0; display: block; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#ui > * { pointer-events: none; }
+.hidden { display: none !important; }
+
+#loading { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #3b2a17, #120d08); transition: opacity .8s; z-index: 10; }
+#loading.done { opacity: 0; pointer-events: none; }
+.loading-card { text-align: center; max-width: 560px; padding: 24px; }
+.loading-card h1 { margin: 0; font-size: 44px; letter-spacing: .04em; color: #f3d27a; font-weight: 700; }
+.loading-card .sub { opacity: .85; }
+#loading-msg { margin-top: 28px; font-size: 15px; opacity: .9; }
+.credit { margin-top: 40px; font-size: 11px; opacity: .55; }
+
+.hud-loc { position: absolute; left: 16px; top: 16px; background: var(--panel); padding: 10px 14px; border-radius: 10px; font-size: 13px; line-height: 1.5; backdrop-filter: blur(4px); min-width: 260px; }
+.hud-loc .place { font-size: 17px; font-weight: 700; color: #f3d27a; }
+.hud-loc .tv { color: #ffb74d; cursor: help; }
+.hud-debug { position: absolute; right: 16px; top: 252px; background: rgba(0,0,0,.6); padding: 8px 10px; border-radius: 8px; font: 11px/1.5 ui-monospace, monospace; }
+.hud-help { position: absolute; left: 16px; bottom: 16px; background: var(--panel); padding: 10px 14px; border-radius: 10px; font-size: 12px; line-height: 1.7; max-width: 520px; }
+kbd { background: rgba(255,255,255,.15); border-radius: 4px; padding: 0 5px; font: 11px ui-monospace, monospace; }
+.hud-banner { position: absolute; left: 50%; top: 12%; transform: translateX(-50%); font-size: 30px; font-weight: 700; color: #fff6d6; text-shadow: 0 2px 12px rgba(0,0,0,.7); opacity: 0; transition: opacity .6s; letter-spacing: .03em; text-align: center; padding: 0 16px; }
+.hud-banner.show { opacity: 1; }
+
+.minimap { position: absolute; right: 16px; top: 16px; width: 220px; height: 220px; border-radius: 50%; border: 3px solid rgba(255,255,255,.75); box-shadow: 0 4px 18px rgba(0,0,0,.45); }
+.map-full { position: absolute; inset: 4vh 4vw; background: #20262b; border-radius: 14px; overflow: hidden; pointer-events: auto !important; box-shadow: 0 10px 40px rgba(0,0,0,.6); z-index: 5; }
+.map-full canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+.map-title { position: absolute; left: 0; right: 0; top: 0; z-index: 1; padding: 10px 16px; background: linear-gradient(rgba(0,0,0,.6), transparent); font-weight: 700; pointer-events: none; }
+.map-title span { font-weight: 400; font-size: 12px; opacity: .8; margin-left: 12px; }
+
+.wlabel { position: absolute; left: 0; top: 0; white-space: nowrap; text-align: center; will-change: transform; transition: filter .3s; }
+.wlabel b { display: block; font-weight: 650; font-size: 12px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.5); }
+.wlabel.hill b { font-size: 16px; color: #ffe9a8; letter-spacing: .04em; }
+.wlabel.hill i { display: block; font-style: normal; font-size: 12px; color: #fff3cf; text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+.wlabel.g-temple b { color: #ffd76b; }
+.wlabel.landmark::after { content: ""; display: block; margin: 2px auto 0; width: 1px; height: 14px; background: rgba(255,255,255,.7); }
+.wlabel.occluded { filter: opacity(.35); }
+
+@media (max-width: 640px) {
+  .hud-loc { left: 16px; right: 16px; min-width: 0; font-size: 12px; top: auto; bottom: 16px; }
+  .minimap { width: 140px; height: 140px; }
+  .hud-help { display: none; }
+}

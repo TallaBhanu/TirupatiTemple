@@ -1,0 +1,11 @@
+{
+  "_comment": "Every art/audio asset in the game, with its source and licence. Only CC0, CC-BY or self-made assets are allowed. Placeholders are procedural meshes generated in code; swap them for glTF models one by one and record each here.",
+  "assets": [
+    { "id": "terrain", "kind": "procedural", "file": "src/world/terrain.ts", "source": "self-made (shader)", "licence": "project", "replaces": null, "notes": "Soil, forest, rock and built-up colours; to be swapped for PBR texture sets (e.g. Poly Haven CC0) in Phase 7/10." },
+    { "id": "buildings", "kind": "procedural", "file": "src/world/buildings.ts", "source": "OSM footprints extruded in code", "licence": "ODbL (footprints) / project (mesh)", "notes": "Flat-roofed boxes with shader windows. Landmarks get dedicated models in Phase 3." },
+    { "id": "roads", "kind": "procedural", "file": "src/world/roads.ts + materials.ts", "source": "OSM centrelines, ribbons in code", "licence": "ODbL / project" },
+    { "id": "water", "kind": "procedural", "file": "src/world/water.ts + materials.ts", "source": "self-made", "licence": "project" },
+    { "id": "trees", "kind": "procedural", "file": "src/world/vegetation.ts", "source": "self-made low-poly placeholders (broad crown, teak-like, bamboo, scrub)", "licence": "project", "notes": "Swap for CC0 glTF trees with impostors in Phase 10." },
+    { "id": "sky", "kind": "library", "file": "three/examples/jsm/objects/Sky.js", "source": "three.js examples", "licence": "MIT" }
+  ]
+}

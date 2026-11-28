@@ -1,0 +1,278 @@
+// The streamed world: 2048 m tiles (coarse terrain) that open into 4×4 chunks of 512 m
+// (terrain LOD 4/8/16 m) near the camera; chunks also carry roads, buildings, water and trees.
+// Building work is spread over frames with a time budget so streaming never hitches.
+
+import * as THREE from 'three';
+import { HeightField } from './heightfield';
+import { RoadNetwork, type RoadData } from './roads';
+import { prepareBuildings, buildBuildingMesh, type Building, type BuildingData } from './buildings';
+import { Waters, type WaterData } from './water';
+import { LandCover, type LanduseData } from './landcover';
+import { createTerrainMaterial, buildTerrainGeometry, terrainGeometryFromArrays, type TerrainArrays } from './terrain';
+import { buildVegetation, makeTreeGeometries, type TreeGeoms } from './vegetation';
+import { createFacadeMaterial, createRoadMaterial, createTreeMaterial, createWaterMaterial } from './materials';
+import { resolveHills, resolveLandmarks, type Hill, type Place, type Poi } from './landmarks';
+import type { Preset } from '../core/settings';
+
+const CHUNK = 512;
+const TILE = 2048;
+
+interface Chunk {
+  cx: number; cz: number; x0: number; z0: number;
+  lod: number; // cells per side currently built (0 = none)
+  pendingLod: number; // cells per side requested from a worker (0 = none)
+  terrain: THREE.Mesh | null;
+  detail: THREE.Group | null; detailWanted: boolean;
+  trees: THREE.Object3D | null; treesWanted: boolean; treeDensity: number;
+  buildings: Building[];
+}
+interface Tile { tx: number; tz: number; x0: number; z0: number; mesh: THREE.Mesh | null; open: boolean; chunks: Chunk[] }
+
+async function json<T>(url: string, fallback: T): Promise<T> {
+  try { const r = await fetch(url); if (!r.ok) throw new Error(String(r.status)); return (await r.json()) as T; }
+  catch (e) { console.warn(`[world] ${url} unavailable (${e}); continuing without it`); return fallback; }
+}
+
+export class World {
+  readonly group = new THREE.Group();
+  hf!: HeightField;
+  roads!: RoadNetwork;
+  waters!: Waters;
+  land!: LandCover;
+  buildings: Building[] = [];
+  landmarks: Place[] = [];
+  hills: Hill[] = [];
+  pois: Poi[] = [];
+  roadData: RoadData[] = [];
+  waterData: WaterData[] = [];
+  stats = { tiles: 0, chunks: 0, chunksDetailed: 0, treeChunks: 0, queue: -1 };
+
+  private tiles: Tile[] = [];
+  private chunkMap = new Map<string, Chunk>();
+  private terrainMat!: THREE.MeshStandardMaterial;
+  private roadMat = createRoadMaterial();
+  private facade = createFacadeMaterial();
+  private waterMat = createWaterMaterial();
+  private treeMat = createTreeMaterial();
+  private treeGeoms: TreeGeoms = makeTreeGeometries();
+  private buildingGrid = new Map<string, Building[]>();
+  private workers: Worker[] = [];
+  private inflight = 0;
+  private nextJob = 1;
+  private pending = new Map<number, { chunk: Chunk; cells: number }>();
+
+  constructor(public preset: Preset) {
+    this.group.name = 'world';
+  }
+
+  async load(onProgress: (msg: string) => void) {
+    const base = './data/world/';
+    onProgress('Loading terrain (Copernicus GLO-30)…');
+    this.startWorkers(new URL(base, location.href).href);
+    this.hf = await HeightField.load(base);
+    onProgress('Loading OpenStreetMap data…');
+    const [roads, buildings, water, landuse, pois] = await Promise.all([
+      json<RoadData[]>(base + 'roads.json', []), json<BuildingData[]>(base + 'buildings.json', []),
+      json<WaterData[]>(base + 'water.json', []), json<LanduseData[]>(base + 'landuse.json', []), json<Poi[]>(base + 'pois.json', []),
+    ]);
+    this.roadData = roads; this.waterData = water; this.pois = pois;
+    onProgress(`Building road network (${roads.length} ways)…`);
+    this.roads = new RoadNetwork(roads, this.hf);
+    this.waters = new Waters(water, this.hf);
+    this.hf.addModifier(this.roads); // roads first: ties go to roads (dam crests)
+    this.hf.addModifier(this.waters);
+    onProgress('Rasterising land cover…');
+    this.land = new LandCover(this.hf.meta, landuse, roads, water);
+    this.terrainMat = createTerrainMaterial(this.land);
+    onProgress(`Placing ${buildings.length} buildings…`);
+    this.buildings = prepareBuildings(buildings, this.hf);
+    for (const b of this.buildings) {
+      const k = `${Math.floor(b.cx / CHUNK)},${Math.floor(b.cz / CHUNK)}`;
+      let l = this.buildingGrid.get(k); if (!l) this.buildingGrid.set(k, (l = [])); l.push(b);
+    }
+    this.landmarks = resolveLandmarks(this.hf.meta.origin, pois, this.hf);
+    this.hills = resolveHills(this.hf.meta.origin, this.hf);
+    this.createTiles();
+  }
+
+  private startWorkers(absBase: string) {
+    const n = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 2));
+    for (let i = 0; i < n; i++) {
+      try {
+        const w = new Worker(new URL('./terrain.worker.ts', import.meta.url), { type: 'module' });
+        w.onmessage = (e) => this.onWorker(e.data);
+        w.onerror = (e) => console.error('[world] terrain worker error', e.message);
+        w.postMessage({ type: 'init', base: absBase });
+        this.workers.push(w);
+      } catch (e) { console.warn('[world] workers unavailable, building terrain on the main thread', e); break; }
+    }
+  }
+
+  private onWorker(m: { type: string; id?: number } & Partial<TerrainArrays>) {
+    if (m.type !== 'built' || !m.id) return;
+    this.inflight--;
+    const job = this.pending.get(m.id);
+    this.pending.delete(m.id);
+    if (!job) return;
+    const c = job.chunk;
+    if (c.pendingLod !== job.cells) return; // superseded or disposed
+    c.pendingLod = 0;
+    this.applyChunkTerrain(c, terrainGeometryFromArrays(m as TerrainArrays), job.cells);
+  }
+
+  private createTiles() {
+    const m = this.hf.meta;
+    const tx0 = Math.floor(m.minX / TILE), tx1 = Math.floor((m.maxX - 1) / TILE);
+    const tz0 = Math.floor(m.minZ / TILE), tz1 = Math.floor((m.maxZ - 1) / TILE);
+    for (let tx = tx0; tx <= tx1; tx++) for (let tz = tz0; tz <= tz1; tz++) {
+      const t: Tile = { tx, tz, x0: tx * TILE, z0: tz * TILE, mesh: null, open: false, chunks: [] };
+      for (let i = 0; i < TILE / CHUNK; i++) for (let j = 0; j < TILE / CHUNK; j++) {
+        const cx = tx * (TILE / CHUNK) + i, cz = tz * (TILE / CHUNK) + j;
+        const x0 = cx * CHUNK, z0 = cz * CHUNK;
+        if (x0 + CHUNK < m.minX || x0 > m.maxX || z0 + CHUNK < m.minZ || z0 > m.maxZ) continue;
+        const c: Chunk = { cx, cz, x0, z0, lod: 0, pendingLod: 0, terrain: null, detail: null, detailWanted: false, trees: null, treesWanted: false, treeDensity: 0, buildings: this.buildingGrid.get(`${cx},${cz}`) ?? [] };
+        t.chunks.push(c); this.chunkMap.set(`${cx},${cz}`, c);
+      }
+      this.tiles.push(t);
+    }
+    // Coarse tiles are cheap: build them all up-front so the whole map is visible at once.
+    for (const t of this.tiles) this.buildTile(t);
+  }
+
+  private buildTile(t: Tile) {
+    const g = buildTerrainGeometry(this.hf, t.x0, t.z0, TILE, 32);
+    t.mesh = new THREE.Mesh(g, this.terrainMat);
+    t.mesh.receiveShadow = true;
+    this.group.add(t.mesh);
+  }
+
+  /** Rough building-footprint test (used by the vegetation scatterer to keep trees off roofs). */
+  private occupied = (x: number, z: number) => {
+    const l = this.buildingGrid.get(`${Math.floor(x / CHUNK)},${Math.floor(z / CHUNK)}`);
+    if (!l) return false;
+    for (const b of l) if (Math.abs(b.cx - x) < b.r + 2 && Math.abs(b.cz - z) < b.r + 2) return true;
+    return false;
+  };
+
+  /** Call once per frame. Streams chunks around `focus` within a per-frame time budget. */
+  update(focus: THREE.Vector3, budgetMs = 6) {
+    const p = this.preset;
+    const L = p.lodScale;
+    const altitude = Math.max(0, focus.y - this.hf.height(focus.x, focus.z));
+    // From high up, near detail matters less: push LOD rings outwards a little but skip trees.
+    const lodDist = (d: number) => d * L * (1 + Math.min(1.5, altitude / 1500));
+    type Job = { pri: number; run: () => void };
+    const jobs: Job[] = [];
+    const dist = (x0: number, z0: number, size: number) => {
+      const dx = Math.max(x0 - focus.x, 0, focus.x - (x0 + size));
+      const dz = Math.max(z0 - focus.z, 0, focus.z - (z0 + size));
+      return Math.hypot(dx, dz);
+    };
+    let detailed = 0, treeChunks = 0, activeChunks = 0;
+    for (const t of this.tiles) {
+      const td = dist(t.x0, t.z0, TILE);
+      const wantOpen = td < lodDist(1400);
+      if (wantOpen) {
+        let allReady = true;
+        for (const c of t.chunks) {
+          const d = dist(c.x0, c.z0, CHUNK);
+          const want = d < lodDist(450) ? 128 : d < lodDist(1000) ? 64 : 32;
+          if (c.lod !== want) {
+            if (!c.lod) allReady = false;
+            if (c.pendingLod !== want) jobs.push({ pri: d - (c.lod ? 0 : 10000), run: () => this.buildChunkTerrain(c, want) });
+          }
+          activeChunks++;
+          const wantDetail = d < p.detailRadius;
+          const wantTrees = d < p.treeRadius && altitude < 1200 && p.treeDensity > 0;
+          if (wantDetail && !c.detail) jobs.push({ pri: d + 50, run: () => this.buildDetail(c) });
+          if (!wantDetail && c.detail && d > p.detailRadius + 300) this.disposeDetail(c);
+          if (wantTrees && (!c.trees || c.treeDensity !== p.treeDensity)) jobs.push({ pri: d + 150, run: () => this.buildTrees(c) });
+          if (!wantTrees && c.trees && (d > p.treeRadius + 250 || altitude >= 1300)) this.disposeTrees(c);
+          if (c.detail) detailed++;
+          if (c.trees) treeChunks++;
+        }
+        if (allReady && !t.open) { t.open = true; if (t.mesh) t.mesh.visible = false; }
+        if (t.open) for (const c of t.chunks) if (c.terrain) c.terrain.visible = true;
+      } else if (t.open || t.chunks.some((c) => c.terrain)) {
+        if (t.mesh) t.mesh.visible = true;
+        t.open = false;
+        for (const c of t.chunks) if (c.terrain) c.terrain.visible = false;
+        if (td > lodDist(1400) + 400) for (const c of t.chunks) this.disposeChunk(c);
+      }
+    }
+    jobs.sort((a, b) => a.pri - b.pri);
+    const start = performance.now();
+    let done = 0;
+    for (const j of jobs) {
+      if (done > 0 && performance.now() - start > budgetMs) break;
+      j.run(); done++;
+    }
+    this.stats = { tiles: this.tiles.length, chunks: activeChunks, chunksDetailed: detailed, treeChunks, queue: jobs.length - done + this.pending.size };
+  }
+
+  /** True when nothing is waiting to be built (used by tests and the loading screen). */
+  get idle() { return this.stats.queue === 0; } // -1 until the first update
+
+  private buildChunkTerrain(c: Chunk, cells: number) {
+    if (this.workers.length) {
+      if (this.inflight >= this.workers.length * 3) return; // back-pressure: try again next frame
+      const id = this.nextJob++;
+      c.pendingLod = cells;
+      this.pending.set(id, { chunk: c, cells });
+      this.inflight++;
+      this.workers[id % this.workers.length].postMessage({ type: 'build', id, x0: c.x0, z0: c.z0, size: CHUNK, cells });
+      return;
+    }
+    this.applyChunkTerrain(c, buildTerrainGeometry(this.hf, c.x0, c.z0, CHUNK, cells), cells);
+  }
+
+  private applyChunkTerrain(c: Chunk, g: THREE.BufferGeometry, cells: number) {
+    const tile = this.tiles.find((t) => t.chunks.includes(c));
+    if (c.terrain) { c.terrain.geometry.dispose(); c.terrain.geometry = g; }
+    else {
+      c.terrain = new THREE.Mesh(g, this.terrainMat);
+      c.terrain.receiveShadow = true;
+      c.terrain.visible = !!tile?.open;
+      this.group.add(c.terrain);
+    }
+    c.lod = cells;
+  }
+
+  private buildDetail(c: Chunk) {
+    const grp = new THREE.Group();
+    const x1 = c.x0 + CHUNK, z1 = c.z0 + CHUNK;
+    const r = this.roads.buildMeshes(c.x0, c.z0, x1, z1, this.roadMat); if (r) grp.add(r);
+    const b = buildBuildingMesh(c.buildings, this.facade); if (b) grp.add(b);
+    const w = this.waters.buildMeshes(c.x0, c.z0, x1, z1, this.waterMat); if (w) grp.add(w);
+    c.detail = grp; c.detailWanted = true;
+    this.group.add(grp);
+  }
+
+  private buildTrees(c: Chunk) {
+    this.disposeTrees(c);
+    const seed = (c.cx * 73856093) ^ (c.cz * 19349663);
+    c.trees = buildVegetation({ hf: this.hf, land: this.land, roads: this.roads, waters: this.waters, occupied: this.occupied }, this.treeGeoms, this.treeMat, c.x0, c.z0, CHUNK, this.preset.treeDensity, seed) ?? new THREE.Group();
+    c.treeDensity = this.preset.treeDensity;
+    this.group.add(c.trees);
+  }
+
+  private disposeTrees(c: Chunk) {
+    if (!c.trees) return;
+    c.trees.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); });
+    this.group.remove(c.trees); c.trees = null;
+  }
+
+  private disposeDetail(c: Chunk) {
+    if (!c.detail) return;
+    c.detail.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); });
+    this.group.remove(c.detail); c.detail = null;
+  }
+
+  private disposeChunk(c: Chunk) {
+    c.pendingLod = 0;
+    if (c.terrain) { c.terrain.geometry.dispose(); this.group.remove(c.terrain); c.terrain = null; c.lod = 0; }
+    this.disposeDetail(c); this.disposeTrees(c);
+  }
+
+  setPreset(p: Preset) { this.preset = p; }
+}

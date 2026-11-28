@@ -1,0 +1,10 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+# Raw downloads: re-creatable with `npm run data`. The processed outputs (public/data/world/),
+# the 16-bit heightmap (data/derived/) and a dated OSM snapshot (data/raw/osm-api-snapshot.tgz) are committed.
+data/raw/*.tif
+data/raw/osm-api/
+data/raw/osm-*.json
+*.log

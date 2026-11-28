@@ -1,0 +1,25 @@
+{
+  "source": "Copernicus DEM GLO-30 (DSM: includes canopy and buildings)",
+  "tile": "Copernicus_DSM_COG_10_N13_00_E079_00_DEM",
+  "units": "uint16 decimetres above EGM2008 geoid",
+  "nx": 651,
+  "nz": 537,
+  "spacing": 30,
+  "minX": -6210,
+  "minZ": -5730,
+  "maxX": 13290,
+  "maxZ": 10350,
+  "hmin": 121.9,
+  "hmax": 1144.5,
+  "origin": {
+    "lat": 13.6833,
+    "lon": 79.3472,
+    "note": "Approximate Ananda Nilayam position; TODO-VERIFY against survey data."
+  },
+  "bbox": {
+    "south": 13.59,
+    "west": 79.29,
+    "north": 13.735,
+    "east": 79.47
+  }
+}

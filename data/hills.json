@@ -1,0 +1,12 @@
+{
+  "_comment": "The Seven Hills (Saptagiri) of the Seshachalam range. Their exact extents are traditional and not formally surveyed; every position except Venkatadri is a TODO-VERIFY placeholder. snapRadius (m): the label snaps to the highest DEM point within this radius. Edit lat/lon and set verified=true once checked.",
+  "hills": [
+    { "id": "venkatadri", "name": "Venkatadri", "te": "వేంకటాద్రి", "lat": 13.6833, "lon": 79.3472, "snapRadius": 0, "verified": true, "note": "The hill on which the Sri Venkateswara Swamy temple stands." },
+    { "id": "narayanadri", "name": "Narayanadri", "te": "నారాయణాద్రి", "lat": 13.6985, "lon": 79.3395, "snapRadius": 500, "verified": false, "note": "TODO-VERIFY: commonly associated with the Srivari Padalu (Narayanagiri) area north of the temple." },
+    { "id": "anjanadri", "name": "Anjanadri", "te": "అంజనాద్రి", "lat": 13.7000, "lon": 79.3260, "snapRadius": 600, "verified": false, "note": "TODO-VERIFY: associated with the Akasa Ganga / Japali area." },
+    { "id": "seshadri", "name": "Seshadri", "te": "శేషాద్రి", "lat": 13.6700, "lon": 79.3650, "snapRadius": 800, "verified": false, "note": "TODO-VERIFY: placeholder position." },
+    { "id": "garudadri", "name": "Garudadri", "te": "గరుడాద్రి", "lat": 13.6620, "lon": 79.3850, "snapRadius": 800, "verified": false, "note": "TODO-VERIFY: placeholder position." },
+    { "id": "neeladri", "name": "Neeladri", "te": "నీలాద్రి", "lat": 13.6900, "lon": 79.3650, "snapRadius": 800, "verified": false, "note": "TODO-VERIFY: placeholder position." },
+    { "id": "vrushabhadri", "name": "Vrushabhadri", "te": "వృషభాద్రి", "lat": 13.7100, "lon": 79.3550, "snapRadius": 800, "verified": false, "note": "TODO-VERIFY: placeholder position." }
+  ]
+}
