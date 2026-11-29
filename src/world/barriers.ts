@@ -30,7 +30,7 @@ export class Barriers {
   readonly group = new THREE.Group();
   readonly booms: Boom[] = [];
   readonly zones: Zone[] = [];
-  private closedPts: [number, number][] = [];
+  private closedGrid = new Map<string, [number, number][]>();
 
   constructor(origin: { lat: number; lon: number }, pois: Poi[], hf: HeightField, roads: RoadNetwork, col: Collision, chains: PathChain[],
     /** Optional: snaps a checkpoint onto a route (position + direction of travel). */
@@ -107,10 +107,11 @@ export class Barriers {
     }
     // Footpath points, minus those right beside a motor road (where the path meets or crosses it).
     for (const c of chains.filter((k) => data.pathsClosedToVehicles.includes(k.id))) {
-      for (let i = 0; i < c.x.length; i += 3) {
+      for (let i = 0; i < c.x.length; i++) {
         const n = roads.nearest(c.x[i], c.z[i], (r) => r.kind === 'road');
         if (n && n.dist < n.road.width / 2 + 5) continue;
-        this.closedPts.push([c.x[i], c.z[i]]);
+        const k = `${Math.floor(c.x[i] / 16)},${Math.floor(c.z[i] / 16)}`;
+        (this.closedGrid.get(k) ?? this.closedGrid.set(k, []).get(k)!).push([c.x[i], c.z[i]]);
       }
     }
   }
@@ -149,7 +150,11 @@ export class Barriers {
   /** If a vehicle at (x, z) is somewhere it may not go, the message to show (and it must stop). */
   vehicleBlocked(x: number, z: number): string | null {
     for (const zn of this.zones) if (Math.hypot(x - zn.x, z - zn.z) < zn.r) return zn.message;
-    for (const [px, pz] of this.closedPts) if (Math.abs(px - x) < 3.5 && Math.abs(pz - z) < 3.5) return 'This is the pilgrims’ footpath — vehicles are not allowed. Park and walk.';
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+      for (const [px, pz] of this.closedGrid.get(`${Math.floor(x / 16) + dx},${Math.floor(z / 16) + dz}`) ?? []) {
+        if (Math.hypot(px - x, pz - z) < 3.5) return 'This is the pilgrims’ footpath — vehicles are not allowed. Park and walk.';
+      }
+    }
     return null;
   }
 }

@@ -20,7 +20,7 @@ for (const tex of doc.getRoot().listTextures()) {
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
     const sat = mx ? (mx - mn) / mx : 0;
     // Red/pink/orange cloth: strongly saturated with red dominant (skin is far less saturated).
-    if (sat > 0.5 && r > 90 && r > g * 1.55 && r >= b) {
+    if (sat > 0.6 && r > 135 && r > g * 1.7) { // bright red/pink cloth only (hair and skin are browner)
       const lum = (0.3 * r + 0.59 * g + 0.11 * b) / 255;
       const k = 0.78 + 0.5 * Math.min(0.45, lum); // keep folds and pattern as soft shading
       data[i] = Math.min(255, 236 * k); data[i + 1] = Math.min(255, 229 * k); data[i + 2] = Math.min(255, 212 * k);

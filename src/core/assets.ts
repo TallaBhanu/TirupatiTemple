@@ -18,11 +18,11 @@ export async function loadGltf(path: string): Promise<GLTF | null> {
   return null;
 }
 
-interface Spec { height: number; yaw?: number; anims?: boolean; armFix?: boolean }
+interface Spec { height: number; yaw?: number; anims?: boolean }
 /** Real-world sizes (m) and the yaw that makes each model face +Z. */
 export const SPEC: Record<string, Spec> = {
-  pilgrim: { height: 1.7, anims: true, armFix: true }, // skinned in an A-pose: arms pulled in after each update
-  man: { height: 1.72, anims: true, armFix: true },
+  pilgrim: { height: 1.7, anims: true }, // skinned in an A-pose: handled by rest-pose alignment in retarget()
+  man: { height: 1.72, anims: true },
   woman: { height: 1.58, anims: true },
   deer: { height: 1.25, yaw: 0 },          // chital doe: ~0.9 m at the shoulder, head up ~1.25 m
   monkey: { height: 0.62 },                // bonnet macaque sitting/standing
@@ -32,13 +32,14 @@ export const SPEC: Record<string, Spec> = {
   ganesha: { height: 1 },
 };
 
-type Rest = Record<string, { r: THREE.Quaternion; pw: THREE.Quaternion }>;
+type RestBone = { r: THREE.Quaternion; pw: THREE.Quaternion; wq?: THREE.Quaternion; wp?: THREE.Vector3; parent?: string | null };
+type Rest = Record<string, RestBone>;
 interface Loaded { gltf: GLTF; box: THREE.Box3; size: THREE.Vector3; scale: number; yaw: number; rest?: Rest }
 export const ASSETS: Record<string, Loaded> = {};
 const CLIPS: Record<string, THREE.AnimationClip & { userData: { rest: Rest } }> = {};
 
 export async function loadAssets(names: string[], onProgress?: (f: number) => void) {
-  const all = [...names, 'anims.0'];
+  const all = [...names, 'anims.0', 'anims.1'];
   let done = 0;
   await Promise.all(all.map(async (n) => {
     const g = await loadGltf(`models/${n}`);
@@ -77,7 +78,7 @@ function restPose(scene: THREE.Object3D): Rest {
     if (!o.name) return;
     const pw = new THREE.Quaternion();
     if (o.parent) o.parent.getWorldQuaternion(pw);
-    out[o.name] = { r: o.quaternion.clone(), pw };
+    out[o.name] = { r: o.quaternion.clone(), pw, wq: o.getWorldQuaternion(new THREE.Quaternion()), wp: o.getWorldPosition(new THREE.Vector3()), parent: o.parent?.name ?? null };
   });
   return out;
 }
@@ -94,19 +95,61 @@ function bindPose(scene: THREE.Object3D): Rest {
   sk.getWorldQuaternion(meshQ);
   const bindQ = new Map<THREE.Object3D, THREE.Quaternion>();
   const m = new THREE.Matrix4(), pos = new THREE.Vector3(), sc = new THREE.Vector3();
+  const bindP = new Map<THREE.Object3D, THREE.Vector3>();
   sk.skeleton.bones.forEach((b, i) => {
     const q = new THREE.Quaternion();
     m.copy(sk.skeleton.boneInverses[i]).invert().decompose(pos, q, sc);
     bindQ.set(b, meshQ.clone().multiply(q));
+    bindP.set(b, pos.clone().applyMatrix4(sk.matrixWorld));
   });
   for (const b of sk.skeleton.bones) {
     const W = bindQ.get(b)!;
     let pw: THREE.Quaternion;
     if (b.parent && bindQ.has(b.parent)) pw = bindQ.get(b.parent)!.clone();
     else { pw = new THREE.Quaternion(); b.parent?.getWorldQuaternion(pw); }
-    out[b.name] = { r: pw.clone().invert().multiply(W), pw };
+    out[b.name] = { r: pw.clone().invert().multiply(W), pw, wq: W.clone(), wp: bindP.get(b)!.clone(), parent: b.parent?.name ?? null };
   }
   return out;
+}
+
+/** Canonical bone name across rigs: drops "mixamorig(:)" and Sketchfab "_NN" suffixes. */
+const canon = (n: string) => n.replace(/^mixamorig:?/, '').replace(/_\d+$/, '');
+/** Limb/spine bone → the child whose direction defines the bone's axis. */
+const AXIS_CHILD: Record<string, string> = {
+  Hips: 'Spine', Spine: 'Spine1', Spine1: 'Spine2', Spine2: 'Neck', Neck: 'Head',
+  LeftShoulder: 'LeftArm', LeftArm: 'LeftForeArm', LeftForeArm: 'LeftHand', RightShoulder: 'RightArm', RightArm: 'RightForeArm', RightForeArm: 'RightHand',
+  LeftUpLeg: 'LeftLeg', LeftLeg: 'LeftFoot', LeftFoot: 'LeftToeBase', RightUpLeg: 'RightLeg', RightLeg: 'RightFoot', RightFoot: 'RightToeBase',
+};
+
+/**
+ * Rest-pose alignment: the target body's rest pose re-posed so every limb points the same way as
+ * the source skeleton's limb at rest (e.g. an A-posed body lifted into the clip's T-pose). Motion
+ * transferred as deltas from that aligned rest then looks the same on both bodies; without it an
+ * A-pose body gets its arms lowered twice and they cross behind the back.
+ */
+function alignRest(src: Rest, dst: Rest): Rest {
+  const byCanon = (r: Rest) => { const m = new Map<string, string>(); for (const k of Object.keys(r)) if (r[k].wq) m.set(canon(k), k); return m; };
+  const sN = byCanon(src), dN = byCanon(dst);
+  const swing = new Map<string, THREE.Quaternion>();
+  const aligned: Rest = {};
+  // Parents before children: sort by depth.
+  const depth = (k: string): number => { let d = 0, p = dst[k]?.parent; while (p && dst[p] && d < 64) { d++; p = dst[p].parent; } return d; };
+  const keys = Object.keys(dst).filter((k) => dst[k].wq).sort((a, b) => depth(a) - depth(b));
+  for (const k of keys) {
+    const D = dst[k], c = canon(k), child = AXIS_CHILD[c];
+    let q: THREE.Quaternion | null = null;
+    const sk = sN.get(c), sc = child ? sN.get(child) : undefined, dc = child ? dN.get(child) : undefined;
+    if (child && sk && sc && dc && src[sk].wp && src[sc].wp && dst[dc].wp) {
+      const dirS = src[sc].wp!.clone().sub(src[sk].wp!), dirD = dst[dc].wp!.clone().sub(D.wp!);
+      if (dirS.lengthSq() > 1e-10 && dirD.lengthSq() > 1e-10) q = new THREE.Quaternion().setFromUnitVectors(dirD.normalize(), dirS.normalize());
+    }
+    if (!q) q = (D.parent && swing.get(D.parent)) ? swing.get(D.parent)!.clone() : new THREE.Quaternion();
+    swing.set(k, q);
+    const W = q.clone().multiply(D.wq!);
+    const PW = D.parent && aligned[D.parent]?.wq ? aligned[D.parent].wq!.clone() : D.pw.clone();
+    aligned[k] = { r: PW.clone().invert().multiply(W), pw: PW, wq: W, wp: D.wp, parent: D.parent };
+  }
+  return aligned;
 }
 
 const RETARGET = new Map<string, THREE.AnimationClip>();
@@ -116,6 +159,7 @@ function retarget(clip: THREE.AnimationClip & { userData: { rest: Rest } }, dst:
   const hit = RETARGET.get(ck);
   if (hit) return hit;
   const src = clip.userData.rest;
+  dst = alignRest(src, dst);
   const tracks: THREE.KeyframeTrack[] = [];
   const a = new THREE.Quaternion(), qs = new THREE.Quaternion();
   for (const t of clip.tracks) {
@@ -141,19 +185,8 @@ export interface Actor {
   root: THREE.Group; model: THREE.Object3D; mixer: THREE.AnimationMixer | null; name: string;
   play(clip: string, fade?: number, timeScale?: number): THREE.AnimationAction | null;
   current: THREE.AnimationAction | null;
-  /** Advance the animation (and apply per-body pose fixes). */
+  /** Advance the animation. */
   update(dt: number): void;
-}
-
-const AZ = new THREE.Vector3(0, 0, 1);
-const _d = new THREE.Quaternion(), _p = new THREE.Quaternion(), _r = new THREE.Quaternion(), _ri = new THREE.Quaternion();
-/** Rotates a bone by angle about an axis in the character's own frame. */
-function turn(root: THREE.Object3D, bone: THREE.Object3D | undefined, axis: THREE.Vector3, angle: number) {
-  if (!bone || !bone.parent || !angle) return;
-  root.getWorldQuaternion(_r);
-  bone.parent.getWorldQuaternion(_p);
-  _d.setFromAxisAngle(axis, angle).premultiply(_r).multiply(_ri.copy(_r).invert());
-  bone.quaternion.premultiply(_p).premultiply(_d).premultiply(_p.invert());
 }
 
 /** A clone standing on its feet at root (y = 0), facing +Z, scaled to real size (× scale). */
@@ -172,9 +205,6 @@ export function spawn(name: string, scale = 1): Actor | null {
   const root = new THREE.Group();
   root.add(holder);
   if (!skinned) return { root, model, mixer: null, name, play: () => null, current: null, update: () => {} };
-  const bones: Record<string, THREE.Object3D> = {};
-  model.traverse((o) => { if ((o as THREE.Bone).isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o; });
-  const armFix = !!SPEC[name]?.armFix;
   const mixer = new THREE.AnimationMixer(model);
   const own = Object.fromEntries(g.gltf.animations.map((a) => [a.name, a]));
   if (!g.rest) g.rest = bindPose(g.gltf.scene);
@@ -195,12 +225,6 @@ export function spawn(name: string, scale = 1): Actor | null {
     },
     update(dt) {
       mixer.update(dt);
-      if (armFix) {
-        root.updateMatrixWorld(true);
-        const clip = actor.current?.getClip().name ?? 'idle';
-        const f = clip === 'run' ? 0.5 : clip === 'walk' ? 0.55 : 0.78;
-        turn(root, bones.LeftArm, AZ, f); turn(root, bones.RightArm, AZ, -f);
-      }
     },
   };
   return actor;

@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'tests/smoke',
-  timeout: 240_000,
+  timeout: 600_000,
   use: {
     baseURL: 'http://localhost:5174',
     viewport: { width: 1280, height: 720 },

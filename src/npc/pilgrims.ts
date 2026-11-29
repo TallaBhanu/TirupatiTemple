@@ -61,7 +61,9 @@ export class Pilgrims {
       a.root.position.set(x, Math.floor(p.y / RISER) * RISER + RISER, z);
       a.root.rotation.y = Math.atan2(p.tx * e.w.dir, p.tz * e.w.dir);
       a.root.visible = true;
-      if (e.w.rest > 0) a.play('idle', 0.4); else a.play('walk', 0.3, e.w.speed / 1.1);
+      // Resting men sit cross-legged by the wall; women pause standing.
+      if (e.w.rest > 0) a.play(e.w.kind === 'man' && e.w.lane > 0.3 ? 'sit' : 'idle_m', 0.5);
+      else a.play(e.w.kind === 'man' ? 'walk_m' : 'walk', 0.3, e.w.speed / (e.w.kind === 'man' ? 1.3 : 1.1));
       a.update(dt);
     }
     for (const slot of this.pool) if (!slot.w) slot.a.root.visible = false;

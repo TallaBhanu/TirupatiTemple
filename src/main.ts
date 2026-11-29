@@ -164,13 +164,13 @@ async function start() {
 
   const PLACES: { label: string; go: () => void }[] = [
     { label: 'Alipiri footpath (start)', go: () => { const p = startOnPath(0, 11); toFoot(p.x, p.z, p.yaw); } },
-    { label: 'Gali Gopuram', go: () => { const s = shrines.placed.find((q) => q.id === 'gali-gopuram'); if (s && alipiri) { let best = 0, bd = 1e9; alipiri.x.forEach((x, i) => { const d = Math.hypot(x - s.x, alipiri.z[i] - s.z); if (d < bd) { bd = d; best = i; } }); const p = startOnPath(alipiri.d[best] / alipiri.length - 0.006); toFoot(p.x, p.z, p.yaw); } } },
+    { label: 'Gali Gopuram', go: () => { const s = shrines.placed.find((q) => q.id === 'gali-gopuram'); if (s && alipiri) { let best = 0, bd = 1e9; alipiri.x.forEach((x, i) => { const d = Math.hypot(x - s.x, alipiri.z[i] - s.z); if (d < bd) { bd = d; best = i; } }); const p = startOnPath(alipiri.d[best] / alipiri.length - 0.011); toFoot(p.x, p.z, p.yaw); } } },
     { label: 'Giant Anjaneya (7th mile)', go: () => { const s = shrines.placed.find((q) => q.id === 'hanuman-7th-mile'); if (s) toFoot(s.x + 18, s.z + 10, Math.atan2(18, 10)); } },
     { label: 'Alipiri steps — forest', go: () => { const p = startOnPath(0.55); toFoot(p.x, p.z, p.yaw); } },
     { label: 'Drive: Alipiri ghat road', go: () => { const c = carStart(); car.place(c.x, c.z, c.yaw); enterCar(); } },
     { label: 'Drive: up the hairpins', go: () => { if (upRoute) { const c = carAt(upRoute.length * 0.42); car.place(c.x, c.z, c.yaw); enterCar(); } } },
-    { label: 'Tirumala: Mahadwara Gopuram', go: () => { const s = shrines.placed.find((q) => q.id === 'mahadwaram'); if (s) toFoot(s.x + 60, s.z + 4, Math.PI / 2); } },
-    { label: 'Swami Pushkarini', go: () => { const l = lm('pushkarini'); if (l) toFoot(l.x + 40, l.z + 30, Math.atan2(40, 30)); } },
+    { label: 'Tirumala: Mahadwara Gopuram', go: () => { const s = shrines.placed.find((q) => q.id === 'mahadwaram'); if (s) { toFoot(s.x + 32, s.z + 3, Math.PI / 2); follow.pitch = 0.12; follow.distance = 5; } } },
+    { label: 'Swami Pushkarini', go: () => { const t = templeArea.tank; if (t) { const cx = (t.x0 + t.x1) / 2, cz = (t.z0 + t.z1) / 2; const ex = t.x1 + 4, ez = cz; toFoot(ex, ez, Math.atan2(ex - cx, ez - cz)); follow.pitch = -0.12; } } },
     { label: 'Akasa Ganga', go: () => { const l = lm('akasaganga'); if (l) toFoot(l.x + 12, l.z + 12, 0); } },
   ];
   function toFoot(x: number, z: number, yaw: number) {
@@ -277,6 +277,7 @@ async function start() {
       hud.status(`<b>${car.kmh.toFixed(0)}</b> km/h · ${car.onRoad() ? 'Ghat road' : 'off the road'}`);
       if (car.blockedMessage) prompt = car.blockedMessage;
       else if (car.lastHit && /checkpoint/.test(car.lastHit)) prompt = 'Stop at the barrier for the security check';
+      else if (car.lastHit) { const b = barriers.booms.find((q) => q.id === car.lastHit && q.kind === 'noVehicle'); if (b) prompt = b.message; }
     } else {
       if (!map.open) fly.update(dt);
       hud.status('Drone camera · <kbd>V</kbd> to return');

@@ -17,7 +17,7 @@ export interface BuildingData {
   id?: number;
 }
 
-export interface Building extends BuildingData { cx: number; cz: number; base: number; r: number; canopy?: boolean }
+export interface Building extends BuildingData { cx: number; cz: number; base: number; r: number; canopy?: boolean; drop?: boolean }
 
 // Typical present-day Tirupati/Tirumala façades: whitewash, cream, pale pastels, some exposed concrete.
 const PALETTE = ['#f2efe6', '#ece4d2', '#e9dcc0', '#f1e6c9', '#e6d3b8', '#dcd7cc', '#d9e0e2', '#e8d6d0', '#efe2a8', '#c9d6c3', '#d2c4b0', '#bfb7aa'];

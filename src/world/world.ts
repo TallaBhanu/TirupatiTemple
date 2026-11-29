@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { HeightField } from './heightfield';
 import { RoadNetwork, type RoadData } from './roads';
 import { prepareBuildings, buildBuildingMesh, type Building, type BuildingData } from './buildings';
-import { Waters, pointInPoly as pointIn, type WaterData } from './water';
+import { Waters, pointInPoly as pointIn, polyArea as polyAreaB, type WaterData } from './water';
 import { LandCover, type LanduseData } from './landcover';
 import { createTerrainMaterial, buildTerrainGeometry, terrainGeometryFromArrays, type TerrainArrays } from './terrain';
 import { buildVegetation, makeTreeGeometries, type TreeGeoms } from './vegetation';
@@ -305,9 +305,22 @@ export class World {
         const r = this.roads.nearest(x, z, (rr) => rr.kind === 'road' && rr.width >= 5);
         if (r && r.dist < 0.8 && pointIn(x, z, b.pts)) over = true;
       }
-      if (over) { b.canopy = true; b.minH = Math.max(b.minH ?? 0, 4.8); b.h = Math.max(b.h, 6.2); n++; }
+      if (over) {
+        // Long, thin shelters (covered queue lines) follow the slope in reality; a flat box can't,
+        // so leave those out rather than float them.
+        const len = Math.hypot(x1 - x0, z1 - z0), area = Math.abs(polyAreaB(b.pts));
+        if (len > 45 && area / len < len / 6) { b.drop = true; continue; }
+        b.canopy = true; b.minH = Math.max(b.minH ?? 0, 4.8); b.h = Math.max(b.h, 6.2); n++;
+      }
     }
+    if (this.buildings.some((b) => b.drop)) this.removeWhere((b) => !!b.drop);
     return n;
+  }
+
+  private removeWhere(f: (b: Building) => boolean) {
+    this.buildings = this.buildings.filter((b) => !f(b));
+    for (const [k, l] of this.buildingGrid) this.buildingGrid.set(k, l.filter((b) => !f(b)));
+    for (const c of this.chunkMap.values()) c.buildings = c.buildings.filter((b) => !f(b));
   }
 
   /** Drops OSM building footprints that overlap hand-placed landmarks (statue bases, gopurams). */

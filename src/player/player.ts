@@ -97,9 +97,10 @@ export class Player {
   private animate(dt: number) {
     const a = this.actor;
     if (!a) return;
-    if (this.speed < 0.15) a.play('idle', 0.3);
-    else if (this.speed < 2.6) a.play('walk', 0.25, Math.max(0.6, this.speed / 1.45));
-    else a.play('run', 0.25, Math.max(0.8, this.speed / 4.6));
+    // Motion-captured Mixamo clips (anims.1.glb), retargeted with rest-pose alignment.
+    if (this.speed < 0.15) a.play('idle_m', 0.3);
+    else if (this.speed < 2.6) a.play('walk_m', 0.25, Math.max(0.6, this.speed / 1.4));
+    else a.play('run_m', 0.25, Math.max(0.8, this.speed / 4.4));
     a.update(dt);
   }
 
