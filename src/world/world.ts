@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { HeightField } from './heightfield';
 import { RoadNetwork, type RoadData } from './roads';
 import { prepareBuildings, buildBuildingMesh, type Building, type BuildingData } from './buildings';
-import { Waters, type WaterData } from './water';
+import { Waters, pointInPoly as pointIn, type WaterData } from './water';
 import { LandCover, type LanduseData } from './landcover';
 import { createTerrainMaterial, buildTerrainGeometry, terrainGeometryFromArrays, type TerrainArrays } from './terrain';
 import { buildVegetation, makeTreeGeometries, type TreeGeoms } from './vegetation';
@@ -293,4 +293,31 @@ export class World {
   }
 
   setPreset(p: Preset) { this.preset = p; }
+
+  /** Marks buildings whose footprint covers a motor road as canopies lifted 4.8 m above the road. */
+  raiseCanopiesOverRoads() {
+    let n = 0;
+    for (const b of this.buildings) {
+      let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+      for (const [x, z] of b.pts) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
+      let over = false;
+      for (let x = x0; x <= x1 && !over; x += 2) for (let z = z0; z <= z1 && !over; z += 2) {
+        const r = this.roads.nearest(x, z, (rr) => rr.kind === 'road' && rr.width >= 5);
+        if (r && r.dist < 0.8 && pointIn(x, z, b.pts)) over = true;
+      }
+      if (over) { b.canopy = true; b.minH = Math.max(b.minH ?? 0, 4.8); b.h = Math.max(b.h, 6.2); n++; }
+    }
+    return n;
+  }
+
+  /** Drops OSM building footprints that overlap hand-placed landmarks (statue bases, gopurams). */
+  removeBuildingsNear(circles: { x: number; z: number; r: number }[]) {
+    const hit = (b: Building) => circles.some((c) => Math.hypot(b.cx - c.x, b.cz - c.z) < c.r + b.r * 0.5);
+    const removed = this.buildings.filter(hit);
+    if (!removed.length) return 0;
+    this.buildings = this.buildings.filter((b) => !hit(b));
+    for (const [k, l] of this.buildingGrid) this.buildingGrid.set(k, l.filter((b) => !hit(b)));
+    for (const c of this.chunkMap.values()) c.buildings = c.buildings.filter((b) => !hit(b));
+    return removed.length;
+  }
 }

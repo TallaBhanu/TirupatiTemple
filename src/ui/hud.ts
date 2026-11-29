@@ -10,6 +10,8 @@ export class Hud {
   private debug: HTMLDivElement;
   private banner: HTMLDivElement;
   private help: HTMLDivElement;
+  private promptEl: HTMLDivElement;
+  private statusEl: HTMLDivElement;
   private lastPlace = '';
   private bannerTimer = 0;
   private fpsFrames = 0; private fpsTime = 0; fps = 0;
@@ -20,8 +22,22 @@ export class Hud {
     this.debug = div(root, 'hud-debug hidden');
     this.banner = div(root, 'hud-banner');
     this.help = div(root, 'hud-help');
+    this.promptEl = div(root, 'hud-prompt');
+    this.statusEl = div(root, 'hud-status');
     this.help.innerHTML = `<b>Free-fly camera (Phase 1)</b><br>Click to look · <kbd>W A S D</kbd> move · <kbd>Space</kbd>/<kbd>E</kbd> up · <kbd>C</kbd>/<kbd>Q</kbd> down<br><kbd>Shift</kbd> fast · scroll = speed · <kbd>M</kbd> map · <kbd>1</kbd>–<kbd>9</kbd> jump to places<br><kbd>T</kbd> time of day · <kbd>G</kbd> graphics · <kbd>L</kbd> labels · <kbd>F3</kbd> debug · <kbd>H</kbd> hide help`;
   }
+
+  /** Context prompt at the bottom centre ("Press F to drive", barrier messages…). */
+  prompt(msg: string | null) {
+    if ((this.promptEl.textContent || null) === msg) return;
+    this.promptEl.textContent = msg ?? '';
+    this.promptEl.classList.toggle('show', !!msg);
+  }
+
+  /** Mode panel: on foot (steps climbed), driving (speed), drone. */
+  status(html: string) { if (this.statusEl.innerHTML !== html) this.statusEl.innerHTML = html; }
+
+  setHelp(html: string) { this.help.innerHTML = html; }
 
   setTouchHelp() {
     this.help.innerHTML = `<b>Free-fly camera (Phase 1)</b><br>Left stick: fly · drag the view: look · ▲ ▼ up and down<br>Fast: 4× speed · Map: tap a spot to fly there · Places: jump<br><span class="dismiss">Tap here to hide</span>`;

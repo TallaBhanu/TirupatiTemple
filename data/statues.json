@@ -1,0 +1,136 @@
+{
+  "_comment": "Statues placed in the world. Position: an OSM feature id (osm), else a fraction of a footpath (path + along, 0 = bottom), else lat/lon. height = statue height in metres, pedestal = plinth height. Facing: 'path' faces the nearest path/road, or a compass bearing in degrees. Items marked TODO-VERIFY are representative placements, not surveyed positions.",
+  "statues": [
+    {
+      "id": "garuda-alipiri",
+      "model": "garuda",
+      "name": "Garuda at Alipiri",
+      "osm": "node/12251704991",
+      "lat": 13.6471,
+      "lon": 79.4059,
+      "height": 6.5,
+      "pedestal": 3.2,
+      "facing": "road",
+      "paint": "painted",
+      "note": "Alipiri Garuda Circle (OSM). TODO-VERIFY height and colours."
+    },
+    {
+      "id": "hanuman-7th-mile",
+      "model": "hanuman",
+      "name": "Prasanna Anjaneya Swamy (7th mile)",
+      "osm": "way/365034958",
+      "lat": 13.6599,
+      "lon": 79.384,
+      "height": 12,
+      "pedestal": 2.5,
+      "facing": "road",
+      "note": "OSM 'Sri Hanuman Statue' / 'Prasanna Anjaneya Swami mandir, 7th Mile, Anjanadri' on the ghat road. TODO-VERIFY height."
+    },
+    {
+      "id": "ganesha-alipiri",
+      "model": "ganesha",
+      "name": "Ganesha at the footpath entrance",
+      "path": "alipiri",
+      "along": 0.012,
+      "offset": 4.5,
+      "height": 2.2,
+      "pedestal": 1.0,
+      "facing": "path",
+      "note": "TODO-VERIFY: representative placement near the start of the Alipiri steps."
+    },
+    {
+      "id": "hanuman-steps-1",
+      "model": "hanuman",
+      "name": "Anjaneya on the Alipiri steps",
+      "path": "alipiri",
+      "along": 0.36,
+      "offset": 4.2,
+      "height": 3.2,
+      "pedestal": 1.2,
+      "facing": "path",
+      "note": "TODO-VERIFY: representative placement; there are Anjaneya shrines along the path."
+    },
+    {
+      "id": "hanuman-steps-2",
+      "model": "hanuman",
+      "name": "Anjaneya on the Alipiri steps",
+      "path": "alipiri",
+      "along": 0.71,
+      "offset": -4.2,
+      "height": 3.2,
+      "pedestal": 1.2,
+      "facing": "path",
+      "note": "TODO-VERIFY: representative placement."
+    }
+  ],
+  "towers": [
+    {
+      "id": "alipiri-gopuram",
+      "kind": "gopuram",
+      "name": "Alipiri Padala Mandapam gopuram",
+      "path": "alipiri",
+      "along": 0.0,
+      "width": 11,
+      "depth": 7,
+      "tiers": 5,
+      "height": 24,
+      "note": "TODO-VERIFY: gateway tower at the foot of the Alipiri steps; size approximate."
+    },
+    {
+      "id": "gali-gopuram",
+      "kind": "gopuram",
+      "name": "Gali Gopuram",
+      "osm": "node/13762438936",
+      "lat": 13.6558,
+      "lon": 79.3988,
+      "width": 9,
+      "depth": 6.5,
+      "tiers": 5,
+      "height": 21,
+      "onPath": "alipiri",
+      "note": "Position from OSM; tower straddles the footpath. TODO-VERIFY size."
+    },
+    {
+      "id": "mahadwaram",
+      "kind": "gopuram",
+      "name": "Mahadwara Gopuram",
+      "osm": "way/363075067",
+      "width": 17,
+      "depth": 11,
+      "tiers": 5,
+      "height": 34,
+      "facingDeg": 90,
+      "note": "Faces east. TODO-VERIFY height."
+    },
+    {
+      "id": "ananda-nilayam",
+      "kind": "vimana",
+      "name": "Ananda Nilayam",
+      "osm": "way/362777815",
+      "size": 11,
+      "dx": -10,
+      "dz": 0,
+      "note": "Gold vimana over the sanctum; exterior only. Position: offset from the OSM temple centre. TODO-VERIFY."
+    },
+    {
+      "id": "dhwaja",
+      "kind": "dhwaja",
+      "name": "Dhwajasthambham",
+      "osm": "way/363075067",
+      "dx": -30,
+      "dz": 0,
+      "height": 13,
+      "note": "Gold flagstaff inside the Mahadwaram, with the Bali Peetham. Placed 30 m west of the Mahadwaram on the temple axis. TODO-VERIFY position and height."
+    },
+    {
+      "id": "pushkarini-mandapam",
+      "kind": "mandapam",
+      "name": "Swami Pushkarini central mandapam",
+      "osm": "way/1548291853",
+      "width": 5,
+      "depth": 5,
+      "pillarHeight": 4.2,
+      "note": "Pillared pavilion in the middle of the tank. TODO-VERIFY size."
+    }
+  ]
+}

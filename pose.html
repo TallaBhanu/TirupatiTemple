@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Pose check (dev)</title><style>body{margin:0;background:#bcc6cf}</style></head><body>
+<script type="module">
+// Dev-only: compares arm-fix variants on the A-posed man body.
+import * as THREE from 'three';
+import { loadAssets, spawn, SPEC } from '/src/core/assets.ts';
+const q = new URLSearchParams(location.search);
+const clip = q.get('clip') || 'idle';
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+r.toneMapping = THREE.ACESFilmicToneMapping;
+const s = new THREE.Scene(); s.background = new THREE.Color('#bcc6cf');
+s.add(new THREE.HemisphereLight(0xffffff, 0x665544, 1.4)); const d = new THREE.DirectionalLight(0xffffff, 2); d.position.set(2, 5, 6); s.add(d);
+await loadAssets(['man', 'pilgrim', 'woman']);
+const variants = JSON.parse(q.get('v') || '[["none",0,0],["z+",0.8,0],["z-",-0.8,0],["x+",0,0.8],["x-",0,-0.8]]');
+const actors = [];
+const AX = new THREE.Vector3(1,0,0), AZ = new THREE.Vector3(0,0,1);
+const turn = (root, bone, axis, angle) => { const _r = new THREE.Quaternion(), _p = new THREE.Quaternion(), _d = new THREE.Quaternion(); root.getWorldQuaternion(_r); bone.parent.getWorldQuaternion(_p); _d.setFromAxisAngle(axis, angle).premultiply(_r).multiply(_r.clone().invert()); bone.quaternion.premultiply(_p).premultiply(_d).premultiply(_p.clone().invert()); };
+SPEC.man.armFix = false; SPEC.pilgrim.armFix = false;
+variants.forEach(([name, z, x], i) => {
+  const a = spawn(q.get('m') || 'man'); a.root.position.x = (i - (variants.length - 1) / 2) * 1.1; s.add(a.root); a.play(clip, 0);
+  const bones = {}; a.model.traverse((o) => { if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o; });
+  actors.push({ a, z, x, bones });
+});
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 100); cam.position.set(0, 1.1, 9); cam.lookAt(0, 0.9, 0);
+let t = 0;
+function frame(dt) { t += dt; for (const { a, z, x, bones } of actors) { a.mixer.update(dt); a.root.updateMatrixWorld(true); if (z) { turn(a.root, bones.LeftArm, AZ, z); turn(a.root, bones.RightArm, AZ, -z); } if (x) { turn(a.root, bones.LeftArm, AX, x); turn(a.root, bones.RightArm, AX, x); } } r.render(s, cam); }
+frame(0.4); window.__ready = true;
+</script></body></html>

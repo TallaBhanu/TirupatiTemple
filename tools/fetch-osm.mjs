@@ -208,15 +208,19 @@ if (SOURCE === 'overpass') {
   TILES.length = 1; // all buildings are in the single 'buildings-0' bucket
 }
 
-const roads = raw.roads.elements.map(roadOf).filter(Boolean);
+// Clip to the play area (+150 m): API tiles and long ways reach beyond it.
+const C0 = project(origin, bbox.north, bbox.west), C1 = project(origin, bbox.south, bbox.east);
+const inside = (pts) => pts.some(([x, z]) => x > C0.x - 150 && x < C1.x + 150 && z > C0.z - 150 && z < C1.z + 150);
+const clip = (list, get = (f) => f.pts) => list.filter((f) => inside(get(f)));
+const roads = clip(raw.roads.elements.map(roadOf).filter(Boolean));
 const bseen = new Set();
 const buildings = TILES.flatMap((_, i) => raw[`buildings-${i}`].elements)
   .filter((el) => !bseen.has(el.type + el.id) && bseen.add(el.type + el.id))
-  .flatMap(buildingOf);
-const water = raw.water.elements.flatMap(waterOf);
-const landuse = raw.landuse.elements.flatMap(landuseOf);
+  .flatMap(buildingOf).filter((b) => inside(b.pts));
+const water = clip(raw.water.elements.flatMap(waterOf));
+const landuse = clip(raw.landuse.elements.flatMap(landuseOf));
 const seen = new Set();
-const pois = raw.pois.elements.map(poiOf).filter((p) => p && !seen.has(p.id) && seen.add(p.id));
+const pois = raw.pois.elements.map(poiOf).filter((p) => p && !seen.has(p.id) && seen.add(p.id) && inside([[p.x, p.z]]));
 
 save('roads.json', roads);
 save('buildings.json', buildings);

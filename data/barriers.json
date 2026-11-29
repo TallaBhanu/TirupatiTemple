@@ -1,0 +1,10 @@
+{
+  "_comment": "Vehicle barriers and no-vehicle zones. checkpoint: a boom barrier that lifts after a short security check when a vehicle waits at it. noVehicle zones: cars are stopped at the boundary and boom barriers are placed where roads cross it; people walk through. Positions: OSM ids, lat/lon, or along a named road. TODO-VERIFY exact gate positions.",
+  "checkpoints": [
+    { "id": "alipiri-checkpoint", "name": "Alipiri security checkpoint", "osm": "node/4308677451", "lat": 13.6475, "lon": 79.4055, "road": "Second Ghat Road", "checkSeconds": 2.5, "openSeconds": 9 }
+  ],
+  "noVehicleZones": [
+    { "id": "temple-mada-streets", "name": "Temple zone (Mada streets)", "centreOsm": "way/362777815", "radius": 175, "message": "Vehicles not allowed beyond this point — park and continue on foot." }
+  ],
+  "pathsClosedToVehicles": ["alipiri", "srivarimettu"]
+}

@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { NOISE_GLSL } from './terrain';
+import { nearRing } from './scenery';
 
 export const timeUniform = { value: 0 };
 
@@ -112,5 +113,16 @@ export function createWaterMaterial(): THREE.MeshStandardMaterial {
 
 export function createTreeMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, flatShading: true });
+  // Inside the near ring, photo-scanned trees (scenery.ts) replace these placeholders: collapse them.
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uRingC = { get value() { return nearRing.center; } };
+    sh.uniforms.uRingR = nearRing.radius;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uRingC;\nuniform float uRingR;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+      vec2 ip = vec2(instanceMatrix[3][0], instanceMatrix[3][2]);
+      if (distance(ip, uRingC.xz) < uRingR) transformed *= 0.0;
+      #endif`);
+  };
+  m.customProgramCacheKey = () => 'lowpoly-tree-ring';
   return m;
 }

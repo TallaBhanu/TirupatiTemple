@@ -60,18 +60,19 @@ export class TouchControls {
       hold('▲', 'Fly up', () => (this.input.axisUp = 1), () => (this.input.axisUp = 0)),
       hold('▼', 'Fly down', () => (this.input.axisUp = -1), () => (this.input.axisUp = 0)),
     );
-    const fastBtn = tap('Fast', 'Toggle 4× speed', () => {
+    const fastBtn = tap('Run', 'Run / fast (toggle)', () => {
       this.fast = !this.fast;
       this.input.hold('ShiftLeft', this.fast);
       fastBtn.classList.toggle('active', this.fast);
     });
     const menu = el('div', 'tmenu');
     menu.append(
+      tap('Car', 'Get in or out of the car', () => this.input.press('KeyF')),
+      tap('Drone', 'Drone camera on/off', () => this.input.press('KeyV')),
       tap('Map', 'Open the map', () => this.input.press('KeyM')),
       tap('Places', 'Jump to a place', () => { this.places.hidden = !this.places.hidden; }),
       tap('Time', 'Advance 1.5 hours', () => this.input.press('KeyT')),
       tap('Quality', 'Graphics preset', () => this.input.press('KeyG')),
-      tap('Labels', 'Labels on/off', () => this.input.press('KeyL')),
     );
     pad.append(menu, fastBtn, lift);
 

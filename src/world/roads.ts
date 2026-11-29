@@ -141,10 +141,19 @@ export class RoadNetwork implements HeightModifier {
     return [n.y - 0.2, w]; // terrain sits just under the ribbon (polygonOffset is unreliable with log depth)
   }
 
+  /** Height of the road surface (the drawn ribbon) at (x, z), or null when not on a road/path. */
+  surfaceHeight(x: number, z: number): number | null {
+    const n = this.nearest(x, z, (r) => r.cls !== 'steps');
+    if (!n || n.dist > n.road.width / 2) return null;
+    const k = surfaceKind(n.road);
+    return n.y + (k === SURFACE.asphalt ? 0.16 : k === SURFACE.rail ? 0.14 : 0.1);
+  }
+
   /** Builds one ribbon mesh for every road sample range whose midpoint lies inside the rectangle. */
   buildMeshes(x0: number, z0: number, x1: number, z1: number, mat: THREE.Material): THREE.Object3D | null {
     const rb = new Ribbon();
     for (const r of this.roads) {
+      if (r.cls === 'steps') continue; // real stairs are built by footpath.ts
       // Quick reject by bounds.
       let inside = false;
       for (let i = 0; i < r.sx.length; i += 4) if (r.sx[i] >= x0 - 50 && r.sx[i] <= x1 + 50 && r.sz[i] >= z0 - 50 && r.sz[i] <= z1 + 50) { inside = true; break; }

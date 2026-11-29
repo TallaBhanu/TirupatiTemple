@@ -1,0 +1,7 @@
+{
+  "_comment": "Pilgrim footpaths, as chains of OSM way ids from the bottom to the top. covered=true builds a roof on pillars over the stairs. TODO-VERIFY: which sections of each path are roofed today.",
+  "paths": [
+    { "id": "alipiri", "name": "Alipiri Footpath", "te": "అలిపిరి నడక మార్గం", "ways": [30434845, 367434743, 367434740, 367434742, 367434744, 30434846], "covered": true },
+    { "id": "srivarimettu", "name": "Srivari Mettu", "te": "శ్రీవారి మెట్టు", "ways": [1545647258, 34475785], "covered": true }
+  ]
+}

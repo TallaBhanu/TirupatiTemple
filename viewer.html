@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Model viewer (dev)</title>
+<style>html,body{margin:0;background:#bcc6cf}canvas{display:block}</style></head>
+<body><script type="module">
+// Dev-only: renders every model in public/models side by side, normalised to height, to check assets.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+const q = new URLSearchParams(location.search);
+const names = (q.get('m') || 'pilgrim,deer,hanuman,garuda,ganesha,car,monkey,man').split(',');
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+const s = new THREE.Scene(); s.background = new THREE.Color('#bcc6cf');
+s.add(new THREE.HemisphereLight(0xffffff, 0x665544, 1.2)); const d = new THREE.DirectionalLight(0xffffff, 2.5); d.position.set(3, 6, 5); s.add(d);
+const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 200);
+const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const mixers = []; let x = 0; const info = [];
+for (const n of names) {
+  const g = await L.loadAsync(`./public/models/${n}.glb`).catch(() => L.loadAsync(`/models/${n}.glb`));
+  const box = new THREE.Box3().setFromObject(g.scene, true); const size = box.getSize(new THREE.Vector3());
+  const k = 2 / size.y; g.scene.scale.setScalar(k);
+  const c = box.getCenter(new THREE.Vector3());
+  g.scene.position.set(x - c.x * k, -box.min.y * k, -c.z * k);
+  g.scene.rotation.y = +(q.get('rot') || 0);
+  s.add(g.scene); info.push(`${n}: ${size.x.toFixed(2)}x${size.y.toFixed(2)}x${size.z.toFixed(2)} anims=${g.animations.map(a=>a.name)}`);
+  if (g.animations.length) { const m = new THREE.AnimationMixer(g.scene); m.clipAction(g.animations.find(a => a.name === (q.get('anim') || 'walk')) || g.animations[0]).play(); mixers.push(m); }
+  x += Math.max(2.2, size.x * k + 0.6);
+}
+cam.position.set((x - 2.2) / 2, 1.4, x * 0.95); cam.lookAt((x - 2.2) / 2, 1, 0);
+const clock = new THREE.Clock();
+window.__info = info; window.__ready = true;
+(function loop() { const dt = clock.getDelta(); mixers.forEach(m => m.update(dt)); r.render(s, cam); requestAnimationFrame(loop); })();
+</script></body></html>

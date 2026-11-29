@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import type { HeightMeta } from './heightfield';
 import type { RoadData } from './roads';
-import type { WaterData } from './water';
+import { polyArea, type WaterData } from './water';
 
 export interface LanduseData { cls: string; pts: [number, number][]; name?: string }
 
@@ -46,7 +46,7 @@ export class LandCover {
       if (WOOD.has(l.cls)) col = 'rgb(255,0,0)';
       else if (SCRUB.has(l.cls)) col = 'rgb(150,0,0)';
       else if (GRASS.has(l.cls)) col = 'rgb(50,0,0)';
-      else if (URBAN.has(l.cls)) col = 'rgb(0,220,0)';
+      else if (URBAN.has(l.cls) && Math.abs(polyArea(l.pts)) < 2e6) col = 'rgb(0,220,0)'; // skip administrative-size "urban" areas covering the hills
       if (!col) continue;
       g.fillStyle = col; poly(l.pts); g.fill();
     }

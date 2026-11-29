@@ -345,6 +345,20 @@
       "info": "A gopuram along the Alipiri footpath."
     },
     {
+      "id": "hanuman7",
+      "name": "Prasanna Anjaneya Swamy (7th mile)",
+      "te": "ప్రసన్న ఆంజనేయ స్వామి",
+      "group": "footpath",
+      "lat": 13.6599,
+      "lon": 79.384,
+      "verified": false,
+      "osm": [
+        "sri hanuman statue",
+        "prasanna anjaneya"
+      ],
+      "info": "The giant Anjaneya statue at the 7th mile, Anjanadri, beside the ghat road and the Alipiri footpath."
+    },
+    {
       "id": "srivarimettu",
       "name": "Srivari Mettu",
       "te": "శ్రీవారి మెట్టు",
@@ -357,71 +371,6 @@
         "srivari mettu"
       ],
       "info": "The shorter stairway route up the hill."
-    },
-    {
-      "id": "kapila",
-      "name": "Kapila Theertham",
-      "te": "కపిల తీర్థం",
-      "group": "town",
-      "lat": 13.6556,
-      "lon": 79.4183,
-      "verified": false,
-      "osm": [
-        "^kapila ?th?eertham$",
-        "kapila ?th?eertham",
-        "kapileswara"
-      ],
-      "info": "A Shiva temple with a waterfall at the foot of the hills."
-    },
-    {
-      "id": "govindaraja",
-      "name": "Sri Govindaraja Swamy Temple",
-      "te": "శ్రీ గోవిందరాజ స్వామి ఆలయం",
-      "group": "town",
-      "lat": 13.6305,
-      "lon": 79.4205,
-      "verified": false,
-      "osm": [
-        "govindaraja ?swamy temple",
-        "govindarajaswamy temple",
-        "govindaraja"
-      ],
-      "info": "A major temple in Tirupati town, with a tall gopuram."
-    },
-    {
-      "id": "railway",
-      "name": "Tirupati Railway Station",
-      "te": "తిరుపతి రైల్వే స్టేషన్",
-      "group": "town",
-      "lat": 13.628,
-      "lon": 79.419,
-      "verified": false,
-      "osm": [
-        "^tirupati( main)?( railway)?( station)?$",
-        "tirupati main"
-      ],
-      "osmKinds": [
-        "station",
-        "train_station",
-        "railway"
-      ],
-      "info": "Tirupati's main railway station."
-    },
-    {
-      "id": "tiruchanur",
-      "name": "Sri Padmavathi Ammavari Temple, Tiruchanur",
-      "te": "శ్రీ పద్మావతి అమ్మవారి ఆలయం",
-      "group": "town",
-      "lat": 13.606,
-      "lon": 79.448,
-      "verified": false,
-      "osm": [
-        "padmavathi ammavari",
-        "padmavati ammavari",
-        "tiruchanur.*temple",
-        "padmavathi temple"
-      ],
-      "info": "The temple of Goddess Padmavathi at Tiruchanur."
     }
   ]
 }

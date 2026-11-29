@@ -89,8 +89,16 @@ export class HeightField {
   }
 
   /** Final ground height, including roads and other modifiers. */
+  /**
+   * Sub-grid relief the 30 m DEM can't resolve: gullies, mounds and rocky lumps (deterministic
+   * value-noise fBm, ±~2 m). Roads and water override it through the modifiers.
+   */
+  detail(x: number, z: number): number {
+    return (vnoise(x / 70, z / 70) - 0.5) * 3.2 + (vnoise(x / 23 + 17, z / 23 - 9) - 0.5) * 1.1 + (vnoise(x / 7 - 31, z / 7 + 5) - 0.5) * 0.3;
+  }
+
   height(x: number, z: number): number {
-    const base = this.demHeight(x, z);
+    const base = this.demHeight(x, z) + this.detail(x, z);
     if (!this.modifiers.length) return base;
     let best: [number, number] | null = null;
     for (const mod of this.modifiers) {
@@ -107,6 +115,20 @@ export class HeightField {
     out.x = -hx / len; out.y = (2 * e) / len; out.z = -hz / len;
     return out;
   }
+}
+
+function hash2(i: number, j: number) {
+  let h = Math.imul(i, 374761393) + Math.imul(j, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+/** Smooth 2D value noise in [0, 1]. */
+export function vnoise(x: number, z: number) {
+  const i = Math.floor(x), j = Math.floor(z);
+  const fx = x - i, fz = z - j;
+  const u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+  const a = hash2(i, j), b = hash2(i + 1, j), c = hash2(i, j + 1), d = hash2(i + 1, j + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
 
 function cubic(p0: number, p1: number, p2: number, p3: number, t: number): number {

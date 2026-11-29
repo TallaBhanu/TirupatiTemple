@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import type { HeightField } from './heightfield';
 import type { LandCover } from './landcover';
+import { tex } from './textures';
 
 export const NOISE_GLSL = /* glsl */ `
 float tHash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
@@ -13,11 +14,19 @@ float tNoise(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f);
 float tFbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<4;i++){ s+=a*tNoise(p); p*=2.03; a*=.5; } return s; }
 `;
 
+/** Centre (x, z) and radius of the paved temple precinct; set once the temple is located. */
+export const templeZone = { value: new THREE.Vector3(0, 0, 0) };
+
 export function createTerrainMaterial(land: LandCover): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.96, metalness: 0, color: 0xffffff });
   const uniforms = {
     uLand: { value: land.texture },
     uLandXf: { value: land.uvTransform() },
+    uTemple: templeZone,
+    uSoil: { value: tex('terrain_red_01', 'diffuse') },
+    uLeaf: { value: tex('forest_leaves_02', 'diffuse') },
+    uRock: { value: tex('rock_wall_08', 'diffuse') },
+    uGround: { value: tex('dry_ground_rocks', 'diffuse') },
   };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
@@ -25,7 +34,7 @@ export function createTerrainMaterial(land: LandCover): THREE.MeshStandardMateri
       .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position,1.)).xyz;\nvWNrm = normalize(mat3(modelMatrix) * normal);');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;\nuniform sampler2D uLand;\nuniform vec4 uLandXf;\n${NOISE_GLSL}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;\nuniform sampler2D uLand;\nuniform vec4 uLandXf;\nuniform vec3 uTemple;\nuniform sampler2D uSoil;\nuniform sampler2D uLeaf;\nuniform sampler2D uRock;\nuniform sampler2D uGround;\n${NOISE_GLSL}`)
       .replace('#include <color_fragment>', /* glsl */ `
         #include <color_fragment>
         vec2 luv = (vWPos.xz - uLandXf.xy) * uLandXf.zw;
@@ -49,16 +58,37 @@ export function createTerrainMaterial(land: LandCover): THREE.MeshStandardMateri
         vec3 rock = mix(vec3(0.43,0.33,0.27), vec3(0.58,0.50,0.44), n2);
         rock = mix(rock, vec3(0.52,0.30,0.20), n3 * 0.5);
         col = mix(col, rock, smoothstep(0.30, 0.48, slope + (n1 - 0.5) * 0.25));
+        // Close to the camera: photographic ground (Poly Haven CC0), fading out with distance.
+        float camD = distance(cameraPosition.xz, vWPos.xz);
+        float nearF = 1.0 - smoothstep(70.0, 240.0, camD);
+        if (nearF > 0.0) {
+          vec2 tuv = vWPos.xz / 3.2;
+          // Two scales, rotated, to hide tiling.
+          vec2 tuv2 = mat2(0.8, -0.6, 0.6, 0.8) * vWPos.xz / 7.7;
+          vec3 soilT = mix(texture2D(uSoil, tuv).rgb, texture2D(uSoil, tuv2).rgb, 0.4) * vec3(1.75, 1.6, 1.5);
+          vec3 groundT = texture2D(uGround, tuv * 0.9).rgb * 1.05;
+          vec3 leafT = mix(texture2D(uLeaf, tuv * 0.8).rgb, texture2D(uLeaf, tuv2).rgb, 0.35) * 0.95;
+          vec3 rockT = texture2D(uRock, vec2(vWPos.x + vWPos.z, vWPos.y) / 5.0).rgb * 1.35;
+          vec3 nearCol = mix(soilT, groundT, smoothstep(0.4, 0.7, n1));
+          nearCol = mix(nearCol, leafT, smoothstep(0.25, 0.6, wood * (0.7 + 0.5 * n2)));
+          nearCol = mix(nearCol, rockT, smoothstep(0.30, 0.48, slope + (n1 - 0.5) * 0.25));
+          col = mix(col, nearCol, nearF * 0.9);
+        }
         // Built-up ground.
         vec3 urban = mix(vec3(0.40,0.36,0.31), vec3(0.50,0.45,0.39), n2);
         col = mix(col, urban, lc.g * 0.7);
+        // Granite paving of the Mada streets around the temple.
+        float tz = 1.0 - smoothstep(uTemple.z - 8.0, uTemple.z, distance(vWPos.xz, uTemple.xy));
+        vec2 slab = fract(vWPos.xz / vec2(1.2, 0.9));
+        vec3 pave = vec3(0.62, 0.59, 0.54) * (0.88 + 0.12 * n2) * (0.92 + 0.08 * step(0.04, min(slab.x, slab.y)));
+        col = mix(col, pave, tz);
         // Roads, seen from afar (near roads are real meshes on top of this).
         col = mix(col, vec3(0.30,0.29,0.28), lc.b * 0.85);
         diffuseColor.rgb *= col;
       `)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(0.97, 0.85, slope);');
   };
-  mat.customProgramCacheKey = () => 'terrain-v1';
+  mat.customProgramCacheKey = () => 'terrain-v3';
   return mat;
 }
 
