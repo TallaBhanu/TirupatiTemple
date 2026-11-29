@@ -73,6 +73,7 @@ export class TouchControls {
       tap('Places', 'Jump to a place', () => { this.places.hidden = !this.places.hidden; }),
       tap('Time', 'Advance 1.5 hours', () => this.input.press('KeyT')),
       tap('Quality', 'Graphics preset', () => this.input.press('KeyG')),
+      tap('Credits', 'Credits', () => this.input.press('KeyK')),
     );
     pad.append(menu, fastBtn, lift);
 

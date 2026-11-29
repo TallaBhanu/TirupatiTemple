@@ -26,6 +26,14 @@ The short info-card texts in `data/landmarks.json` are general descriptions writ
 * TTD official website: `https://www.tirumala.org` (temple, sevas, places on the hill)
 * TTD publications on the history of the temple and the Seven Hills
 
-## Audio and art assets
+## 3D models, animations and textures
 
-None yet. All geometry and materials in Phase 1 are procedural (see `assets/manifest.json`). Only CC0/CC-BY or self-made assets will be added, each listed in the manifest with its source and licence.
+Every asset, with author, source link and licence, is listed in `assets/manifest.json` and shown in the game (press K or tap Credits). Summary:
+
+* CC BY 4.0 (Sketchfab): Indian Man with Red Clothes (pankhkhan): the pilgrim and other men; Sareewoman (dk8026854); Deer Animations (j_mali); Giant orange Hanuman statue (pksa-don); Garuda 3D Model (aakash Chetty); Ganesh British Museum (Francesco Coldesina); 2013 Suzuki WagonR (BHP3D); Low poly monkey (iRahulRajput); Basic Human Male: Mixamo motion-capture clips (enzinogenie); Orang Sultan BERJALAN (p155421).
+* MIT: three.js example animations (Xbot clips, Mixamo-sourced).
+* CC0 (Poly Haven): trees, shrubs, boulders, rocks, diya lantern; textures asphalt_02, forest_leaves_02, granite_tile, terrain_red_01, rock_wall_08, red_sandstone_wall, dry_ground_rocks, red_laterite_soil_stones, rock_boulder_dry, brown_mud_dry.
+
+## Audio
+
+The promo-video soundtracks are synthesised in code (`tools/make-video.py`: tanpura drone, temple bells, birdsong, forest air, engine, soft percussion). No recorded audio is used.

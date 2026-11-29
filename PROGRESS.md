@@ -5,10 +5,10 @@
 | # | Phase | Status |
 | --- | --- | --- |
 | 1 | Terrain + map (real DEM + OSM, streaming, free-fly camera, Seven Hills labels) | **Done (28 Nov 2026)** |
-| 2 | On foot: character controller, third-person camera, collisions, minimap | Next (minimap already exists) |
-| 3 | Landmarks: temple complex, Mada streets, Pushkarini, queue complexes, Alipiri, footpaths | — |
-| 4 | Vehicles + barriers (one-way ghat roads, boom barriers, no-vehicle zones) | — |
-| 5 | Drone view + recording | — |
+| 2 | On foot: character controller, third-person camera, collisions, minimap | **Done (29 Nov 2026)** |
+| 3 | Landmarks: temple complex, Mada streets, Pushkarini, queue complexes, Alipiri, footpaths | **Mostly done**: gopurams, vimana, Dhwajasthambham, granite walls, stepped Pushkarini, footpaths. Queue complexes are still OSM blocks |
+| 4 | Vehicles + barriers (one-way ghat roads, boom barriers, no-vehicle zones) | **Done** (one car; traffic comes with Phase 8) |
+| 5 | Drone view + recording | Partly: free drone camera (V); scripted promo-video recorder (tools/record-video.mjs) |
 | 6 | Helicopter + eVTOL, temple no-fly bubble | — |
 | 7 | Day/night, weather, lighting polish | — |
 | 8 | Crowds, traffic, police, pujaris, monkeys, queues, temple schedule | — |
@@ -16,6 +16,26 @@
 | 10 | Audio + announcements | — |
 | 11 | UI polish, settings, performance pass | — |
 | 12 | Festival mode, pilgrim's-journey quest | — |
+
+## Update 29 Nov 2026: playable pilgrim, footpath, car, temple, videos
+
+* **Map cropped** to the pilgrimage area: the Alipiri gate, both ghat roads, the Alipiri and Srivari Mettu footpaths, the Seven Hills and the Tirumala plateau up to Papavinasanam (13.628–13.724° N, 79.318–79.414° E; 10.4 × 10.7 km). Tirupati town is no longer in the play area.
+* **A real person to play.** A rigged pilgrim in an off-white kurta (CC BY model, recoloured) walks and runs GTA-style relative to the camera, with motion-captured Mixamo clips. A rest-pose-aligned retargeter fixes the crossed-arms bug that the Golconda project also had: A-posed bodies no longer get their arms lowered twice. The follow camera orbits, zooms, never dips into terrain and stays under the footpath roof.
+* **Alipiri footpath.** Every OSM "steps" way is real stairs (16 cm risers, 8,400+ steps) with granite treads, low sandstone side walls, a pillared roof (TODO-VERIFY which stretches are covered) and lamps. A step counter runs while you climb. Fellow pilgrims walk up and down; men rest sitting by the wall.
+* **Statues** (CC BY models, positions from OSM where mapped): Garuda at the Alipiri circle, the giant Prasanna Anjaneya at the 7th mile (Anjanadri) by the footpath, and a Ganesha and two Anjaneya shrines on the steps (representative, TODO-VERIFY).
+* **Temple architecture**, procedural in the Dravidian vocabulary: gopurams with a granite base (mouldings, pilasters, carved jambs) and stucco storeys lined with kutas, shalas, panjaras and figures in niches, topped by a barrel-vault crown with kudu gables and gold kalasams (Alipiri footpath gate, Gali Gopuram, Mahadwara Gopuram); the gilded three-tier Ananda Nilayam (exterior only); the Dhwajasthambham and Bali Peetham; granite temple walls with moulded bands and kuta parapets; the stepped Swami Pushkarini with its central mandapam; granite paving of the Mada streets.
+* **Wildlife.** Herds of chital (spotted deer; antlers removed for does, coat painted in code) graze, wander and bolt from you; bonnet macaques sit on the footpath walls and the ghat-road parapets.
+* **Car.** A Maruti WagonR with arcade physics (engine, brakes, engine braking, gravity on slopes, handbrake, rough ground off the road). **F** gets in and out. At the **Alipiri security checkpoint** you stop, a 2.5 s check runs and the boom lifts. Cars are stopped at the **temple zone** (boom barriers where roads enter it, with the message "Vehicles not allowed beyond this point") and kept off the footpaths. The ghat roads have black-and-yellow parapets on the valley side.
+* **Realism.** Photo-scanned Poly Haven trees, shrubs and boulders near the camera with wind; grass; photographic ground textures near the camera (laterite soil, leaf litter, rock); procedural clouds; bloom on High/Ultra; light granite for stone architecture; terrain micro-relief below the 30 m DEM.
+* **Places menu (1–9 or the Places button):** Alipiri footpath start, Gali Gopuram, giant Anjaneya, forest steps, drive from Alipiri, drive the hairpins, Mahadwara Gopuram, Swami Pushkarini, Akasa Ganga.
+* **Tests:** 21 unit tests and 10 Playwright end-to-end tests: desktop load; iPad touch (joystick walks, map, places, car); walking and running with the right clips; climbing 20+ steps under the roof; deer bolting; the checkpoint (the closed boom stops the car, the check completes, the boom lifts, the car drives on); the temple no-vehicle zone; footpath closed to cars; drone, map and time; every place loads with no errors. The game is stepped with a fixed timestep (`window.__game.run`), so results don't depend on machine speed.
+* **Promo videos:** `tools/record-video.mjs` renders scripted shots (`src/camera/shots.ts`) frame by frame; `tools/make-video.py` upscales them to 1080×1920, adds captions and a code-generated soundtrack, and encodes MP4.
+
+### Known issues (this update)
+* The Seven Hills label positions, the covered sections of the footpath, the statues' heights and the Ganesha/Anjaneya shrine positions on the steps are TODO-VERIFY.
+* Queue complexes and most Tirumala buildings are still plain OSM blocks; the temple's inner courtyard is open from the air (no roofs over inner corridors).
+* The software renderer here can't measure frame rate; please check on the iPad (Quality button). Defaults: Medium on laptops, pixel ratio capped on tablets.
+* No traffic, audio in the game, or darshan queue yet (later phases).
 
 ## Phase 1: what's done
 
@@ -33,7 +53,7 @@
 
 ## How to try it
 
-**Online (iPad, phone or desktop):** https://claude.ai/artifact/SXsqzx147XxcFrz57dD8eb (private to the owner until shared). On touch screens: left stick to fly, drag the view to look, ▲ ▼ to go up and down, and buttons for Fast, Map, Places, Time, Quality and Labels. Rebuild the hosted copy with `npm run build:artifact` (writes `dist/artifact.html` and `dist/artifact-files.json`).
+**Online (iPad, phone or desktop):** https://claude.ai/artifact/SXsqzx147XxcFrz57dD8eb (private to the owner until shared). On touch screens: left stick to walk (push far to run) or drive, drag the view to look, and buttons for Run, Car, Drone, Map, Places, Time, Quality and Credits. Rebuild the hosted copy with `npm run build:artifact` (writes `dist/artifact.html` and `dist/artifact-files.json`).
 
 **Locally:**
 

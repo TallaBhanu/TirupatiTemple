@@ -67,7 +67,8 @@ export class Scenery {
   setPreset(p: Preset) {
     this.radius = Math.min(420, Math.max(160, p.treeRadius * 0.3));
     this.grassRadius = p.treeDensity > 250 ? 55 : p.treeDensity > 150 ? 40 : 26;
-    this.grassCount = p.treeDensity > 250 ? 22000 : p.treeDensity > 150 ? 12000 : 5000;
+    this.grassCount = p.grassCount ?? (p.treeDensity > 250 ? 22000 : p.treeDensity > 150 ? 12000 : 5000);
+    if (p.sceneryRadius) this.radius = p.sceneryRadius;
     nearRing.radius.value = this.radius - 20;
     this.lastCenter.set(1e9, 0, 1e9); this.grassCenter.set(1e9, 0, 1e9);
     if (this.grass) { this.group.remove(this.grass); this.grass.dispose(); this.grass = null; }

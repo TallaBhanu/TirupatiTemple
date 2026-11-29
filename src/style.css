@@ -87,3 +87,10 @@ html, body { overscroll-behavior: none; -webkit-user-select: none; user-select: 
 .hud-status { position: absolute; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); background: rgba(20, 16, 12, 0.55); padding: 6px 14px; border-radius: 10px; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hud-status b { color: #f3d27a; font-size: 16px; }
 @media (max-width: 640px) { .hud-status { top: auto; bottom: calc(190px + env(safe-area-inset-bottom, 0px)); } }
+
+/* Credits */
+.credits { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 8, 6, 0.55); pointer-events: auto !important; z-index: 20; padding: max(16px, env(safe-area-inset-left, 0px)); }
+.credits-card { background: #1f1a14; color: var(--panel-ink); max-width: 720px; max-height: 80vh; overflow: auto; border-radius: 14px; padding: 18px 22px; font-size: 13px; line-height: 1.5; border: 1px solid rgba(243, 210, 122, .35); }
+.credits-card h2 { margin: 0 0 8px; color: #f3d27a; }
+.credits-card a { color: #f3d27a; }
+.credits-card ul { padding-left: 18px; }

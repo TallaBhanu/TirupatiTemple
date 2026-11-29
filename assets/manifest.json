@@ -1,23 +1,121 @@
 {
   "_comment": "Every art asset in the game, with source and licence. Only CC0, CC-BY or self-made assets. CC BY models are credited in-game (pause menu → Credits) and in docs/REFERENCES.md. Processing steps are recorded so a model can be rebuilt.",
   "models": [
-    { "file": "public/models/pilgrim.glb", "title": "Indian Man with Red Clothes", "author": "pankhkhan", "source": "https://sketchfab.com/3d-models/indian-man-with-red-clothes-23b1805e473d4e5cb3e439b576ca39a9", "licence": "CC BY 4.0", "processing": "Golconda 1518 preparation (renamed bones, simplified, webp); kurta recoloured to off-white by tools/make-pilgrim.mjs" },
-    { "file": "public/models/man.glb", "title": "Indian Man with Red Clothes", "author": "pankhkhan", "source": "https://sketchfab.com/3d-models/indian-man-with-red-clothes-23b1805e473d4e5cb3e439b576ca39a9", "licence": "CC BY 4.0", "processing": "used for other pilgrims (crowd variety)" },
-    { "file": "public/models/woman.glb", "title": "Sareewoman", "author": "dk8026854", "source": "https://sketchfab.com/3d-models/sareewoman-c28105203127478b8e26ad0474083367", "licence": "CC BY 4.0" },
-    { "file": "public/models/anims.0.glb", "title": "Xbot animations (idle, walk, run)", "author": "three.js examples (Mixamo-sourced)", "source": "https://github.com/mrdoob/three.js/tree/r170/examples/models/gltf", "licence": "MIT (repository)" },
-    { "file": "public/models/anims.2.glb", "title": "Orang Sultan BERJALAN (walk)", "author": "p155421", "source": "https://sketchfab.com/3d-models/orang-sultan-berjalan-c9f4a5b1c0ae400eb09182cb375fa397", "licence": "CC BY 4.0" },
-    { "file": "public/models/deer.glb", "title": "Deer Animations", "author": "j_mali", "source": "https://sketchfab.com/3d-models/deer-animations-52782147235d4343bafb004a4f9b614c", "licence": "CC BY 4.0", "processing": "tools/prepare-models.mjs (22%), antlers removed by tools/make-chital.mjs; chital coat painted by shader" },
-    { "file": "public/models/hanuman.glb", "title": "Giant orange Hanuman statue", "author": "pksa-don", "source": "https://sketchfab.com/3d-models/giant-orange-hanuman-statue-cfba993601b649d9b0a51ebabf40a1a6", "licence": "CC BY 4.0", "processing": "tools/sloppy-simplify.mjs 500k → 34k triangles" },
-    { "file": "public/models/garuda.glb", "title": "Garuda 3D Model", "author": "aakash Chetty (233211)", "source": "https://sketchfab.com/3d-models/garuda-3d-model-28ce7d8b0e6c4b52b748ec693134cbf3", "licence": "CC BY 4.0", "processing": "tools/sloppy-simplify.mjs 921k → 31k triangles; painted in game" },
-    { "file": "public/models/ganesha.glb", "title": "Ganesh British Museum", "author": "Francesco Coldesina (topfrank2013)", "source": "https://sketchfab.com/3d-models/ganesh-british-museum-4c5f299d65f2498c9d3c2a0e9072bfe4", "licence": "CC BY 4.0" },
-    { "file": "public/models/car.glb", "title": "2013 Suzuki WagonR", "author": "BHP3D", "source": "https://sketchfab.com/3d-models/2013-suzuki-wagonr-71112627f42342099ff95b59e7532663", "licence": "CC BY 4.0", "processing": "tools/prepare-models.mjs (60%)" },
-    { "file": "public/models/monkey.glb", "title": "Low poly monkey animal 3d model free", "author": "iRahulRajput (rt699448)", "source": "https://sketchfab.com/3d-models/low-poly-monkey-animal-3d-model-free-8f51cae31777483a93cbe4c68729e755", "licence": "CC BY 4.0" },
-    { "file": "public/models/env/*.glb", "title": "island_tree_01/02, jacaranda_tree, tree_small_02, shrub_02–04, namaqualand_boulder_02–05, rock_07, rock_09, brass_diya_lantern", "author": "Poly Haven", "source": "https://polyhaven.com/models", "licence": "CC0", "processing": "Golconda 1518 tools/prepare-trees.mjs (foliage rebuilt as leaf cards)" }
+    {
+      "file": "public/models/pilgrim.glb",
+      "title": "Indian Man with Red Clothes",
+      "author": "pankhkhan",
+      "source": "https://sketchfab.com/3d-models/indian-man-with-red-clothes-23b1805e473d4e5cb3e439b576ca39a9",
+      "licence": "CC BY 4.0",
+      "processing": "Golconda 1518 preparation (renamed bones, simplified, webp); kurta recoloured to off-white by tools/make-pilgrim.mjs"
+    },
+    {
+      "file": "public/models/man.glb",
+      "title": "Indian Man with Red Clothes",
+      "author": "pankhkhan",
+      "source": "https://sketchfab.com/3d-models/indian-man-with-red-clothes-23b1805e473d4e5cb3e439b576ca39a9",
+      "licence": "CC BY 4.0",
+      "processing": "used for other pilgrims (crowd variety)"
+    },
+    {
+      "file": "public/models/woman.glb",
+      "title": "Sareewoman",
+      "author": "dk8026854",
+      "source": "https://sketchfab.com/3d-models/sareewoman-c28105203127478b8e26ad0474083367",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "file": "public/models/anims.0.glb",
+      "title": "Xbot animations (idle, walk, run)",
+      "author": "three.js examples (Mixamo-sourced)",
+      "source": "https://github.com/mrdoob/three.js/tree/r170/examples/models/gltf",
+      "licence": "MIT (repository)"
+    },
+    {
+      "file": "public/models/anims.1.glb",
+      "title": "Basic Human Male (Mixamo motion-capture clips: idle, walk, run, sit, sit down, stand up)",
+      "author": "enzinogenie",
+      "source": "https://sketchfab.com/3d-models/basic-human-male-f1775be7b1b94e4ea40d25287585ee69",
+      "licence": "CC BY 4.0",
+      "processing": "tools/make-anims.mjs: skeleton + clips only, no mesh; retargeted at runtime with rest-pose alignment"
+    },
+    {
+      "file": "public/models/anims.2.glb",
+      "title": "Orang Sultan BERJALAN (walk)",
+      "author": "p155421",
+      "source": "https://sketchfab.com/3d-models/orang-sultan-berjalan-c9f4a5b1c0ae400eb09182cb375fa397",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "file": "public/models/deer.glb",
+      "title": "Deer Animations",
+      "author": "j_mali",
+      "source": "https://sketchfab.com/3d-models/deer-animations-52782147235d4343bafb004a4f9b614c",
+      "licence": "CC BY 4.0",
+      "processing": "tools/prepare-models.mjs (22%), antlers removed by tools/make-chital.mjs; chital coat painted by shader"
+    },
+    {
+      "file": "public/models/hanuman.glb",
+      "title": "Giant orange Hanuman statue",
+      "author": "pksa-don",
+      "source": "https://sketchfab.com/3d-models/giant-orange-hanuman-statue-cfba993601b649d9b0a51ebabf40a1a6",
+      "licence": "CC BY 4.0",
+      "processing": "tools/sloppy-simplify.mjs 500k → 34k triangles"
+    },
+    {
+      "file": "public/models/garuda.glb",
+      "title": "Garuda 3D Model",
+      "author": "aakash Chetty (233211)",
+      "source": "https://sketchfab.com/3d-models/garuda-3d-model-28ce7d8b0e6c4b52b748ec693134cbf3",
+      "licence": "CC BY 4.0",
+      "processing": "tools/sloppy-simplify.mjs 921k → 31k triangles; painted in game"
+    },
+    {
+      "file": "public/models/ganesha.glb",
+      "title": "Ganesh British Museum",
+      "author": "Francesco Coldesina (topfrank2013)",
+      "source": "https://sketchfab.com/3d-models/ganesh-british-museum-4c5f299d65f2498c9d3c2a0e9072bfe4",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "file": "public/models/car.glb",
+      "title": "2013 Suzuki WagonR",
+      "author": "BHP3D",
+      "source": "https://sketchfab.com/3d-models/2013-suzuki-wagonr-71112627f42342099ff95b59e7532663",
+      "licence": "CC BY 4.0",
+      "processing": "tools/prepare-models.mjs (60%)"
+    },
+    {
+      "file": "public/models/monkey.glb",
+      "title": "Low poly monkey animal 3d model free",
+      "author": "iRahulRajput (rt699448)",
+      "source": "https://sketchfab.com/3d-models/low-poly-monkey-animal-3d-model-free-8f51cae31777483a93cbe4c68729e755",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "file": "public/models/env/*.glb",
+      "title": "island_tree_01/02, jacaranda_tree, tree_small_02, shrub_02–04, namaqualand_boulder_02–05, rock_07, rock_09, brass_diya_lantern",
+      "author": "Poly Haven",
+      "source": "https://polyhaven.com/models",
+      "licence": "CC0",
+      "processing": "Golconda 1518 tools/prepare-trees.mjs (foliage rebuilt as leaf cards)"
+    }
   ],
   "textures": [
-    { "dir": "public/textures/*", "title": "asphalt_02, forest_leaves_02, granite_tile, terrain_red_01, rock_wall_08, red_sandstone_wall, dry_ground_rocks, red_laterite_soil_stones, rock_boulder_dry, brown_mud_dry", "author": "Poly Haven", "source": "https://polyhaven.com/textures", "licence": "CC0", "processing": "1k JPG, roughness 512" }
+    {
+      "dir": "public/textures/*",
+      "title": "asphalt_02, forest_leaves_02, granite_tile, terrain_red_01, rock_wall_08, red_sandstone_wall, dry_ground_rocks, red_laterite_soil_stones, rock_boulder_dry, brown_mud_dry",
+      "author": "Poly Haven",
+      "source": "https://polyhaven.com/textures",
+      "licence": "CC0",
+      "processing": "1k JPG, roughness 512"
+    }
   ],
   "procedural": [
-    { "what": "terrain blend, roads, stairs, covered footpath, gopurams, parapets, boom barriers, buildings, water, sky, clouds", "source": "self-made (src/world)", "licence": "project" }
+    {
+      "what": "terrain blend, roads, stairs, covered footpath, gopurams, parapets, boom barriers, buildings, water, sky, clouds",
+      "source": "self-made (src/world)",
+      "licence": "project"
+    }
   ]
 }

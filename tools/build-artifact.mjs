@@ -14,7 +14,7 @@ const body = html.match(/<body>([\s\S]*?)<\/body>/)[1];
 const links = [...head.matchAll(/<(script|link)\b[^>]*>(<\/script>)?/g)].map((m) => m[0]).filter((t) => /assets\//.test(t));
 const page = `<title>Tirumala 2026</title>
 <style>html, body { height: 100%; background: #1b1d20; color: #f6efe2; }</style>
-<script>window.__heightFile = 'height.wasm';</script>
+<script>window.__heightFile = 'height.wasm'; window.__modelExt = 'wasm';</script>
 ${links.join('\n')}
 ${body.trim()}
 `;
@@ -29,7 +29,7 @@ const walk = (dir) => {
       const rel = path.relative(DIST, p).split(path.sep).join('/');
       if (rel === 'index.html' || rel.startsWith('artifact')) continue;
       // Artifacts don't serve .bin; publish binary data under .wasm (served as raw bytes).
-      files[rel.replace(/\.bin$/, '.wasm')] = path.relative(ROOT, p);
+      files[rel.replace(/\.(bin|glb)$/, '.wasm')] = path.relative(ROOT, p);
     }
   }
 };

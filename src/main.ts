@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import './style.css';
 import { Input } from './core/input';
-import { PRESETS, loadPresetName, savePresetName, type PresetName } from './core/settings';
+import { PRESETS, CYCLE, loadPresetName, savePresetName, type PresetName } from './core/settings';
 import { loadAssets, ASSETS } from './core/assets';
 import { World } from './world/world';
 import { SkySystem } from './world/sky';
@@ -31,6 +31,8 @@ import { MapView } from './ui/mapview';
 import { TouchControls, isTouchDevice } from './ui/touch';
 import { Post } from './core/post';
 import { Director } from './camera/director';
+import { Credits } from './ui/credits';
+import { VIDEOS, type VideoCtx } from './camera/shots';
 
 declare global { interface Window { __game?: Record<string, unknown>; __fixedStep?: boolean } }
 
@@ -52,7 +54,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.62;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = params.get('preset') === 'Video' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 document.getElementById('app')!.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -131,6 +133,7 @@ async function start() {
   const labels = new Labels(ui, world.hills, [...world.landmarks], (x, z) => world.hf.height(x, z));
   const map = new MapView(world, ui);
   const director = new Director(camera, world.hf);
+  const credits = new Credits(ui);
 
   // --- Places (start points) --------------------------------------------------------------
   const alipiri = chains.find((c) => c.id === 'alipiri');
@@ -201,7 +204,7 @@ async function start() {
   if (touch) {
     new TouchControls(ui, renderer.domElement, input, PLACES.map((p, i) => ({ label: p.label, code: `Digit${i + 1}` })));
   }
-  const helpKeys = `<b>Pilgrim controls</b><br><kbd>W A S D</kbd> walk · <kbd>Shift</kbd> run · mouse: look (click first) · wheel: zoom<br><kbd>F</kbd> get in / out of the car · in the car: <kbd>W</kbd>/<kbd>S</kbd> accelerate/brake, <kbd>A</kbd>/<kbd>D</kbd> steer, <kbd>Space</kbd> handbrake<br><kbd>V</kbd> drone camera · <kbd>M</kbd> map · <kbd>1</kbd>–<kbd>9</kbd> places · <kbd>T</kbd> time · <kbd>G</kbd> graphics · <kbd>H</kbd> hide`;
+  const helpKeys = `<b>Pilgrim controls</b><br><kbd>W A S D</kbd> walk · <kbd>Shift</kbd> run · mouse: look (click first) · wheel: zoom<br><kbd>F</kbd> get in / out of the car · in the car: <kbd>W</kbd>/<kbd>S</kbd> accelerate/brake, <kbd>A</kbd>/<kbd>D</kbd> steer, <kbd>Space</kbd> handbrake<br><kbd>V</kbd> drone camera · <kbd>M</kbd> map · <kbd>1</kbd>–<kbd>9</kbd> places · <kbd>T</kbd> time · <kbd>G</kbd> graphics · <kbd>K</kbd> credits · <kbd>H</kbd> hide`;
   hud.setHelp(touch ? `<b>Pilgrim controls</b><br>Left stick: walk (push far to run) · drag the view: look<br>Car: get in / out · Drone: free camera · Map · Places<br><span class="dismiss">Tap here to hide</span>` : helpKeys);
   if (touch) hud.setTouchHelp();
 
@@ -229,12 +232,12 @@ async function start() {
     timeUniform.value += dt;
     if (input.hit('KeyM')) map.toggle(mode === 'car' ? car.pos.x : player.pos.x, mode === 'car' ? car.pos.z : player.pos.z);
     if (input.hit('KeyH')) hud.toggleHelp();
+    if (input.hit('KeyK')) credits.toggle();
     if (input.hit('KeyL')) labelsOn = !labelsOn;
     if (input.hit('F3')) hud.setDebug(!hud.showDebug);
     if (input.hit('KeyT')) { sky.hours = (sky.hours + 1.5) % 24; hud.flash(`Time ${Math.floor(sky.hours)}:${String(Math.round((sky.hours % 1) * 60)).padStart(2, '0')}`); }
     if (input.hit('KeyG')) {
-      const names = Object.keys(PRESETS) as PresetName[];
-      presetName = names[(names.indexOf(presetName) + 1) % names.length];
+      presetName = CYCLE[(CYCLE.indexOf(presetName) + 1) % CYCLE.length];
       preset = PRESETS[presetName];
       savePresetName(presetName);
       world.setPreset(preset); scenery.setPreset(preset); post.setPreset(preset);
@@ -282,7 +285,7 @@ async function start() {
       if (!map.open) fly.update(dt);
       hud.status('Drone camera · <kbd>V</kbd> to return');
     }
-    if (director.camera) director.update(dt, simTime, { player, car });
+    if (director.active) director.update(dt, simTime, { player, car });
     const bmsg = barriers.update(dt, mode === 'car' ? { x: car.pos.x, z: car.pos.z, speed: car.speed } : null);
     if (bmsg) prompt = bmsg;
     hud.prompt(auto ? null : prompt);
@@ -312,9 +315,35 @@ async function start() {
     get mode() { return mode; }, get errors() { return errors; }, get simTime() { return simTime; },
     /** Tests and the video recorder: advance n fixed steps, rendering only the last. */
     run(n: number, dt = 1 / 30) { window.__fixedStep = true; for (let i = 0; i < n; i++) step(dt, i === n - 1); },
-    enterCar, exitCar, toFoot, input,
+    enterCar, exitCar, toFoot, input, playVideo, primeNow, renderFrame: () => post.render(), get shotIndex() { return (director as unknown as { idx: number }).idx; },
     setMode(m: Mode) { if (m === 'car') enterCar(); else if (m === 'foot') { if (mode === 'car') exitCar(); mode = 'foot'; } else { mode = 'drone'; } },
   };
+
+  /** Promo videos: play a scripted video (used by tools/record-video.mjs). */
+  function playVideo(name: string) {
+    const v = VIDEOS[name];
+    if (!v || !upRoute) return 0;
+    const ctx: VideoCtx = {
+      player, car, hf: world.hf, chains, placed: shrines.placed, route: upRoute, gateD,
+      herds: wildlife.herds, monkeys: wildlife.monkeys,
+      setTime: (h) => { sky.hours = h; }, setMode: (m) => { if (m === 'car') { if (mode !== 'car') enterCar(); } else if (m === 'foot') { if (mode === 'car') exitCar(); mode = 'foot'; player.visible = true; } else mode = 'drone'; },
+      toFoot: (x, z, yaw) => { if (mode === 'car') exitCar(); mode = 'foot'; player.place(x, z, yaw); player.visible = true; follow.yaw = yaw; follow.snap(); },
+      ground: (x, z) => footpath.stairHeight(x, z) ?? world.roads.surfaceHeight(x, z) ?? world.hf.height(x, z),
+      tank: templeArea.tank,
+    };
+    director.play(v.shots(), simTime, ctx);
+    return director.total;
+  }
+  /** Stream the world around the current camera until nothing is pending (no simulation time passes). */
+  async function primeNow(maxMs = 20000) {
+    const t0 = performance.now();
+    do {
+      world.update(camera.position, 50); scenery.update(camera.position, 50);
+      footpath.update(camera.position, preset.detailRadius * 0.7); ghat.update(camera.position);
+      await new Promise((r) => setTimeout(r, 15));
+    } while (!world.idle && performance.now() - t0 < maxMs);
+    return world.idle;
+  }
 
   const tick = () => {
     const dt = Math.min(0.1, clock.getDelta());
