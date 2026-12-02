@@ -8,3 +8,4 @@ data/raw/*.tif
 data/raw/osm-api/
 data/raw/osm-*.json
 *.log
+promo/

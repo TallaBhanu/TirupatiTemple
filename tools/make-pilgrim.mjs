@@ -34,8 +34,8 @@ for (const tex of doc.getRoot().listTextures()) {
   let second = 0;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const k = y * w + x, i = k * 3, r = data[i], g = data[i + 1], b = data[i + 2];
-    if (done[k] || !(r > 45 && r > g * 1.35 && r > b * 1.1)) continue;
-    if (near(x, y) < 14) continue; // must sit inside the recoloured cloth
+    if (done[k] || !(r > 40 && r > g * 1.18 && r > b * 1.02)) continue;
+    if (near(x, y) < 9) continue; // must sit inside the recoloured cloth
     const lum = (0.3 * r + 0.59 * g + 0.11 * b) / 255, kk = 0.78 + 0.5 * Math.min(0.45, lum + 0.2);
     data[i] = Math.min(255, 236 * kk); data[i + 1] = Math.min(255, 229 * kk); data[i + 2] = Math.min(255, 212 * kk);
     second++;

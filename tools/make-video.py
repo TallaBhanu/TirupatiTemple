@@ -48,7 +48,7 @@ SCRIPTS = {
         'captions': [
             (0.3, 4.5, 'TIRUMALA 2026', 'title'), (1.0, 4.5, 'Spotted deer (chital) graze in the forest', 'small'),
             (8.3, 14.8, 'Walk too close and they bolt', 'cap'),
-            (15.2, 20.8, 'Bonnet macaques on the ghat road', 'cap'),
+            (15.2, 20.8, 'Bonnet macaques on the footpath walls', 'cap'),
             (21.2, 26.5, 'See them from the footpath', 'cap'),
             (26.8, 30.0, 'Play free in your browser', 'end'),
         ],
