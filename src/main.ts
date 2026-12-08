@@ -45,7 +45,7 @@ const params = new URLSearchParams(location.search);
 
 // Installable app (PWA): offline cache when served from our own site (not inside the claude.ai viewer).
 const hosted = /claude\.ai|claudeusercontent|frame\.localhost/.test(location.hostname) || location.pathname.includes('/_f/');
-if ('serviceWorker' in navigator && location.protocol === 'https:' && !hosted && !params.has('capture')) {
+if (import.meta.env.PROD && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !hosted && !params.has('capture')) {
   addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('[pwa] service worker not registered', e)));
 }
 {

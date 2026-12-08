@@ -14,7 +14,8 @@
     "data:osm": "node tools/fetch-osm.mjs",
     "data": "node tools/fetch-dem.mjs && node tools/fetch-osm.mjs",
     "build:artifact": "npm run build && node tools/build-artifact.mjs",
-    "build:pwa": "npm run build && node tools/build-pwa.mjs"
+    "build:pwa": "npm run build && node tools/build-pwa.mjs",
+    "test:app": "playwright test -c playwright.app.config.ts --trace off"
   },
   "dependencies": {
     "three": "^0.170.0"
