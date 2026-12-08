@@ -177,7 +177,9 @@ export class RoadNetwork implements HeightModifier {
   }
 }
 
-function blendOf(r: RoadData) { return r.kind === 'road' ? 10 : r.kind === 'rail' ? 6 : 2.5; }
+// How far the terrain is graded to meet the road. Wide pedestrian streets (the temple streets) need
+// gentle shoulders too: with a footpath's 2.5 m, a street on an embankment left a wall-like bank.
+function blendOf(r: RoadData) { return r.kind === 'road' ? 10 : r.kind === 'rail' ? 6 : r.cls === 'pedestrian' ? 8 : 2.5; }
 function smooth(t: number) { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }
 function key(cx: number, cz: number) { return (cx + 4096) * 8192 + (cz + 4096); }
 

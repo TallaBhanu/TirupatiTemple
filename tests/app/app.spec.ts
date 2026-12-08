@@ -16,6 +16,23 @@ const pngSize = (b: Buffer) => [b.readUInt32BE(16), b.readUInt32BE(20)];
 type Box = { x: number; y: number; width: number; height: number };
 const overlap = (a: Box, b: Box) => a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1;
 
+async function checkLayout(page: Page) {
+    const vp = page.viewportSize()!;
+    const boxes: [string, Box][] = [];
+    for (const sel of ['.stick', '.minimap', '.hud-loc']) boxes.push([sel, (await page.locator(sel).boundingBox())!]);
+    const btns = page.locator('.tbtns .tbtn');
+    for (let i = 0; i < await btns.count(); i++) boxes.push([(await btns.nth(i).textContent())!, (await btns.nth(i).boundingBox())!]);
+    for (const [name, b] of boxes) {
+      expect(b, name).not.toBeNull();
+      expect(b.x >= 0 && b.y >= 0 && b.x + b.width <= vp.width && b.y + b.height <= vp.height, `${name} on screen`).toBe(true);
+      if (name.length < 3 || /Fly/.test(name)) continue;
+      expect(Math.min(b.width, b.height), `${name} big enough to tap`).toBeGreaterThanOrEqual(30);
+    }
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      expect(overlap(boxes[i][1], boxes[j][1]), `${boxes[i][0]} overlaps ${boxes[j][0]}`).toBe(false);
+    }
+}
+
 test.describe('install files', () => {
   test('manifest, icons, iOS tags and service worker are valid', async ({ request }) => {
     const m = await (await request.get('/manifest.webmanifest')).json();
@@ -106,37 +123,34 @@ test.describe('iPhone (landscape)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('controls fit on screen without overlapping', async () => {
-    const vp = page.viewportSize()!;
-    const boxes: [string, Box][] = [];
-    for (const sel of ['.stick', '.minimap', '.hud-loc']) boxes.push([sel, (await page.locator(sel).boundingBox())!]);
-    const btns = page.locator('.tbtns .tbtn');
-    for (let i = 0; i < await btns.count(); i++) boxes.push([(await btns.nth(i).textContent())!, (await btns.nth(i).boundingBox())!]);
-    for (const [name, b] of boxes) {
-      expect(b, name).not.toBeNull();
-      expect(b.x >= 0 && b.y >= 0 && b.x + b.width <= vp.width && b.y + b.height <= vp.height, `${name} on screen`).toBe(true);
-      if (name.length < 3 || /Fly/.test(name)) continue;
-      expect(Math.min(b.width, b.height), `${name} big enough to tap`).toBeGreaterThanOrEqual(30);
-    }
-    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
-      expect(overlap(boxes[i][1], boxes[j][1]), `${boxes[i][0]} overlaps ${boxes[j][0]}`).toBe(false);
-    }
-  });
+  test('controls fit on screen without overlapping', async () => { await checkLayout(page); });
 
   test('joystick walks, Run toggles running, dragging the view turns the camera', async () => {
     const [cx, cy] = await stickCentre();
-    const walk = async () => { const p0 = await ev(page, (g) => ({ ...g.player.pos })); await touch(cx, cy, 0, -60, 90); const p1 = await ev(page, (g) => ({ ...g.player.pos })); return Math.hypot(p1.x - p0.x, p1.z - p0.z); };
-    const d1 = await walk();
-    expect(d1).toBeGreaterThan(2);
+    // A half push walks; the Run button (or a full push) runs. Measure the top speed reached.
+    const walk = async (push: number) => {
+      const p0 = await ev(page, (g) => ({ ...g.player.pos }));
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy, id: 1 }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx, y: cy - push, id: 1 }] });
+      const v = await ev(page, (g) => { g.run(45); return g.player.speed; });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await ev(page, (g) => g.run(20));
+      const p1 = await ev(page, (g) => ({ ...g.player.pos }));
+      return { v, d: Math.hypot(p1.x - p0.x, p1.z - p0.z) };
+    };
+    const half = await walk(30);
+    expect(half.d).toBeGreaterThan(0.3); // a gentle walk
+    const full = await walk(70);
+    expect(full.v).toBeGreaterThan(half.v * 1.3);
     await tapBtn('Run');
     await expect(page.locator('.tbtns .tbtn', { hasText: /^Run$/ })).toHaveClass(/active/);
     expect(await ev(page, (g) => g.input.down('ShiftLeft'))).toBe(true);
-    const d2 = await walk();
-    expect(d2).toBeGreaterThan(d1 * 1.3);
+    const ran = await walk(30);
+    expect(ran.v).toBeGreaterThan(half.v * 1.3);
     await tapBtn('Run');
     expect(await ev(page, (g) => g.input.down('ShiftLeft'))).toBe(false);
     const y0 = await ev(page, (g) => g.follow.yaw);
-    await touch(500, 200, 120, 0, 5);
+    await touch(300, 230, 120, 0, 5); // open 3D view, left of the buttons
     expect(Math.abs((await ev(page, (g) => g.follow.yaw)) - y0)).toBeGreaterThan(0.05);
   });
 
@@ -224,6 +238,7 @@ test('iPhone (portrait): asks to turn the phone sideways', async ({ browser }) =
   await page.goto('/?preset=Low');
   await ready(page);
   await expect(page.locator('.rotate-hint')).toBeVisible();
+  await checkLayout(page);
   await page.screenshot({ path: 'test-results/app-iphone-portrait.png' });
   await page.setViewportSize({ width: 844, height: 390 });
   await expect(page.locator('.rotate-hint')).toBeHidden();

@@ -51,8 +51,16 @@ export class FollowCamera {
       if ((this.ground ? this.ground(px, pz) : this.hf.height(px, pz)) + 0.35 > py) { d = Math.max(this.minDist * 0.6, t - 0.4); break; }
     }
     const p = this.camera.position.copy(this.cur).addScaledVector(dir, d);
-    const cy = this.ceiling?.(target.x, target.z);
-    if (cy != null) p.y = Math.min(p.y, cy - 0.35); // stay under the roof
+    // Stay under the roof. The roof follows the steps, so on a steep flight it can be well below the
+    // roof over the pilgrim by the time it reaches the camera: check the whole way back.
+    let cy: number | null = null;
+    if (this.ceiling) {
+      for (let i = 0; i <= 6; i++) {
+        const c = this.ceiling(target.x + (p.x - target.x) * i / 6, target.z + (p.z - target.z) * i / 6);
+        if (c != null) cy = cy == null ? c : Math.min(cy, c);
+      }
+    }
+    if (cy != null) p.y = Math.min(p.y, cy - 0.35);
     const g = (this.ground ? this.ground(p.x, p.z) : this.hf.height(p.x, p.z)) + 0.4;
     if (p.y < g && cy == null) p.y = g;
     this.camera.lookAt(this.cur);

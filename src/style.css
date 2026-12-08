@@ -123,3 +123,16 @@ html, body { overscroll-behavior: none; -webkit-user-select: none; user-select: 
   .map-full { inset: 2vh 2vw; }
   .loading-card h1 { font-size: 30px; }
 }
+/* Portrait phones: keep the buttons in a compact two-column block at the bottom right. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .tmenu { display: grid; grid-template-columns: repeat(2, auto); gap: 6px; }
+  .tmenu .tbtn, .tbtns > .tbtn { min-height: 36px; min-width: 52px; font-size: 12px; padding: 0 6px; }
+  .tbtns { right: 10px; gap: 6px; }
+  .tlift .tbtn { width: 46px; height: 46px; }
+  .stick { width: 100px; height: 100px; left: 12px; }
+  .stick-knob { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+  .minimap { width: 96px; height: 96px; }
+  .hud-loc { max-width: calc(100vw - 130px); }
+  .hud-loc div:nth-child(n+4) { display: none; }
+  .rotate-hint { top: 30% !important; }
+}
