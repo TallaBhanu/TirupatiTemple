@@ -2,18 +2,28 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Tirumala 2026</title>
+    <meta name="description" content="Walk the Alipiri steps or drive the ghat road to Tirumala in a 3D world built from real terrain and map data." />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#3b2a17" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Tirumala 2026" />
   </head>
   <body>
     <div id="app"></div>
-    <div id="ui"></div>
+    <div id="ui"><div class="rotate-hint">Turn your phone sideways for the best view</div></div>
     <div id="loading">
       <div class="loading-card">
         <h1>Tirumala 2026</h1>
         <p class="sub">The Seven Hills of Tirumala–Tirupati, from real terrain and map data</p>
         <p id="loading-msg">Starting…</p>
-        <p class="credit">Terrain: Copernicus DEM GLO-30 © DLR, Airbus (ESA/EU Copernicus) · Map data © OpenStreetMap contributors (ODbL) · 3D models CC BY (press K in game for credits)</p>
+        <p id="install-hint" class="install-hint" hidden></p>
+        <p class="credit">Unofficial fan project, not affiliated with TTD. Terrain: Copernicus DEM GLO-30 © DLR, Airbus (ESA/EU Copernicus) · Map data © OpenStreetMap contributors (ODbL) · 3D models CC BY (press K in game for credits)</p>
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>

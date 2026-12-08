@@ -94,3 +94,32 @@ html, body { overscroll-behavior: none; -webkit-user-select: none; user-select: 
 .credits-card h2 { margin: 0 0 8px; color: #f3d27a; }
 .credits-card a { color: #f3d27a; }
 .credits-card ul { padding-left: 18px; }
+
+/* Installed-app hint and phone-sized screens */
+.install-hint { margin-top: 18px; font-size: 14px; color: #f3d27a; }
+.rotate-hint { display: none; }
+@media (orientation: portrait) and (max-width: 600px) {
+  .is-touch .rotate-hint { display: block; position: absolute; left: 50%; top: 40%; transform: translateX(-50%); background: rgba(20, 16, 12, 0.75); padding: 10px 16px; border-radius: 12px; font-size: 14px; text-align: center; pointer-events: none; }
+}
+/* Landscape phones: short screens need a compact layout. */
+@media (max-height: 500px) {
+  .hud-loc { font-size: 11px; padding: 6px 10px; min-width: 0; max-width: 42vw; line-height: 1.35; }
+  .hud-loc .place { font-size: 13px; }
+  .hud-loc div:nth-child(n+4) { display: none; }
+  .minimap { width: 110px; height: 110px; }
+  .hud-banner { font-size: 20px; top: 6%; }
+  .hud-status { font-size: 11px; padding: 4px 10px; }
+  .hud-prompt { bottom: calc(110px + env(safe-area-inset-bottom, 0px)); font-size: 13px; padding: 7px 14px; }
+  .is-touch .hud-help { display: none; }
+  .stick { width: 112px; height: 112px; left: calc(18px + env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .stick-knob { width: 50px; height: 50px; margin: -25px 0 0 -25px; }
+  .tbtns { right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); gap: 8px; }
+  .tmenu { display: grid; grid-template-columns: repeat(2, auto); gap: 6px; }
+  .tmenu .tbtn, .tbtns > .tbtn { min-height: 34px; min-width: 56px; font-size: 12px; padding: 0 8px; border-radius: 10px; }
+  .tlift { gap: 8px; }
+  .tlift .tbtn { width: 52px; height: 52px; font-size: 20px; }
+  .tplaces { right: calc(250px + env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); top: auto; width: min(360px, calc(100vw - 280px)); max-height: 80vh; overflow: auto; }
+  .tplaces .tbtn { padding: 6px 10px; font-size: 12px; min-height: 30px; }
+  .map-full { inset: 2vh 2vw; }
+  .loading-card h1 { font-size: 30px; }
+}

@@ -42,6 +42,20 @@ const ui = document.getElementById('ui')!;
 const setMsg = (m: string) => { loadMsg.textContent = m; };
 
 const params = new URLSearchParams(location.search);
+
+// Installable app (PWA): offline cache when served from our own site (not inside the claude.ai viewer).
+const hosted = /claude\.ai|claudeusercontent|frame\.localhost/.test(location.hostname) || location.pathname.includes('/_f/');
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !hosted && !params.has('capture')) {
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('[pwa] service worker not registered', e)));
+}
+{
+  // iPhone/iPad Safari: explain how to install (Safari has no install prompt).
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || (navigator as unknown as { standalone?: boolean }).standalone;
+  const hint = document.getElementById('install-hint');
+  if (hint && ios && !standalone && !hosted) { hint.hidden = false; hint.textContent = 'Install as an app: tap Share, then “Add to Home Screen”.'; }
+  if (standalone) document.documentElement.classList.add('is-app');
+}
 const touch = isTouchDevice();
 if (touch) document.documentElement.classList.add('is-touch');
 const maxDpr = touch ? 1.25 : 2;

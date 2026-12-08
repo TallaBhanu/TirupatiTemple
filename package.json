@@ -13,7 +13,8 @@
     "data:dem": "node tools/fetch-dem.mjs",
     "data:osm": "node tools/fetch-osm.mjs",
     "data": "node tools/fetch-dem.mjs && node tools/fetch-osm.mjs",
-    "build:artifact": "npm run build && node tools/build-artifact.mjs"
+    "build:artifact": "npm run build && node tools/build-artifact.mjs",
+    "build:pwa": "npm run build && node tools/build-pwa.mjs"
   },
   "dependencies": {
     "three": "^0.170.0"
