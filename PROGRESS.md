@@ -112,3 +112,15 @@ Click the view to capture the mouse, then fly with **W A S D**, go up and down w
 2. A third-person character (placeholder capsule-person) with walk, jog and run, stairs and slopes, collision with terrain and OSM buildings, and an orbit/follow camera.
 3. The free-fly camera stays as a debug mode (a key toggle).
 4. Extend the smoke test with "walk 10 s".
+
+## Installable app (PWA) and full re-test — 2026-12-08
+- Installable on iPhone/Android from the browser (Add to Home Screen): web manifest, icons, iOS tags,
+  service worker that caches the whole game (~20 MB) so it plays offline after the first visit.
+  Hosted by GitHub Pages via `.github/workflows/pages.yml` (needs Settings → Pages → Source: GitHub Actions once).
+- Phone layouts: compact landscape controls; portrait shows a "turn sideways" hint with a tidy 2-column menu.
+- Fixes found by testing: camera popped above the footpath roof on steep steps (Gali Gopuram);
+  6 m pedestrian temple streets left wall-like banks (now graded over 8 m); a short fade after jumping
+  to a place hides ground that is still streaming in.
+- Tests: `npm test` (21 unit), `npm run test:smoke` (10 e2e, dev server), `npm run test:app`
+  (11 e2e on the production build: install files, offline, iPhone layout, every touch button,
+  every place, car by joystick, portrait, all 4 promo videos). All pass.
