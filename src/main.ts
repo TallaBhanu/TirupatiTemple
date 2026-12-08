@@ -148,6 +148,20 @@ async function start() {
   const map = new MapView(world, ui);
   const director = new Director(camera, world.hf);
   const credits = new Credits(ui);
+  // After a jump to a place, fade until the ground there has streamed in (no holes on slow phones).
+  const jumpFade = (() => {
+    const el = document.createElement('div');
+    el.className = 'jump-fade'; el.textContent = 'Loading…'; ui.appendChild(el);
+    let t0 = -1;
+    return {
+      start() { t0 = performance.now(); el.classList.add('on'); },
+      update(ready: boolean) {
+        if (t0 < 0) return;
+        const t = performance.now() - t0;
+        if ((ready && t > 350) || t > 10000) { t0 = -1; el.classList.remove('on'); }
+      },
+    };
+  })();
 
   // --- Places (start points) --------------------------------------------------------------
   const alipiri = chains.find((c) => c.id === 'alipiri');
@@ -259,7 +273,8 @@ async function start() {
       sky.setShadows(preset.shadowMap, preset.shadowExtent);
       hud.flash(`Graphics: ${presetName}`);
     }
-    for (let i = 0; i < 9; i++) if (input.hit(`Digit${i + 1}`)) PLACES[i]?.go();
+    for (let i = 0; i < 9; i++) if (input.hit(`Digit${i + 1}`) && PLACES[i]) { PLACES[i].go(); jumpFade.start(); }
+    jumpFade.update(world.nearReady);
     if (input.hit('KeyV')) {
       if (mode === 'drone') { mode = car.occupied ? 'car' : 'foot'; follow.snap(); hud.flash(mode === 'car' ? 'Driving' : 'On foot'); }
       else { fly.lookAt(mode === 'car' ? car.pos : player.pos); mode = 'drone'; hud.flash('Drone camera'); }

@@ -203,7 +203,12 @@ test.describe('iPhone (landscape)', () => {
       const btn = page.locator('.tplaces .tbtn').nth(i);
       await btn.scrollIntoViewIfNeeded();
       await btn.tap();
-      await ev(page, (g) => g.run(45));
+      await ev(page, (g) => g.run(1));
+      await expect(page.locator('.jump-fade')).toHaveClass(/on/); // hides the ground while it streams in
+      await page.waitForFunction(() => { (window as unknown as { __game: G }).__game.run(2); return !document.querySelector('.jump-fade')!.classList.contains('on'); }, null, { timeout: 30_000, polling: 200 });
+      // The fade gives up after 10 s (software rendering here is far slower than a phone); the ground must still finish.
+      await page.waitForFunction(() => { const g = (window as unknown as { __game: G }).__game; g.run(1); return g.world.nearReady; }, null, { timeout: 120_000, polling: 300 });
+      await ev(page, (g) => g.run(30));
       await expect(page.locator('.tplaces')).toBeHidden();
       await page.screenshot({ path: `test-results/app-iphone-place-${i + 1}.png` });
       if (await ev(page, (g) => g.mode) === 'car') await tapBtn('Car');

@@ -45,7 +45,7 @@ export class World {
   pois: Poi[] = [];
   roadData: RoadData[] = [];
   waterData: WaterData[] = [];
-  stats = { tiles: 0, chunks: 0, chunksDetailed: 0, treeChunks: 0, queue: -1 };
+  stats = { tiles: 0, chunks: 0, chunksDetailed: 0, treeChunks: 0, queue: -1, near: -1 };
 
   private tiles: Tile[] = [];
   private chunkMap = new Map<string, Chunk>();
@@ -184,7 +184,7 @@ export class World {
       const dz = Math.max(z0 - focus.z, 0, focus.z - (z0 + size));
       return Math.hypot(dx, dz);
     };
-    let detailed = 0, treeChunks = 0, activeChunks = 0;
+    let detailed = 0, treeChunks = 0, activeChunks = 0, near = 0;
     for (const t of this.tiles) {
       const td = dist(t.x0, t.z0, TILE);
       const wantOpen = td < lodDist(1400);
@@ -204,10 +204,13 @@ export class World {
           if (!wantDetail && c.detail && d > p.detailRadius + 300) this.disposeDetail(c);
           if (wantTrees && (!c.trees || c.treeDensity !== p.treeDensity)) jobs.push({ pri: d + 150, run: () => this.buildTrees(c) });
           if (!wantTrees && c.trees && (d > p.treeRadius + 250 || altitude >= 1300)) this.disposeTrees(c);
+          // Chunks around the focus still missing their terrain or ground detail (what you'd see as holes).
+          if (d < 300 && (c.lod !== want || (wantDetail && !c.detail))) near++;
           if (c.detail) detailed++;
           if (c.trees) treeChunks++;
         }
         if (allReady && !t.open) { t.open = true; if (t.mesh) t.mesh.visible = false; }
+        if (!t.open && td < 300) near++; // still showing the coarse whole-tile mesh near the focus
         if (t.open) for (const c of t.chunks) if (c.terrain) c.terrain.visible = true;
       } else if (t.open || t.chunks.some((c) => c.terrain)) {
         if (t.mesh) t.mesh.visible = true;
@@ -223,11 +226,13 @@ export class World {
       if (done > 0 && performance.now() - start > budgetMs) break;
       j.run(); done++;
     }
-    this.stats = { tiles: this.tiles.length, chunks: activeChunks, chunksDetailed: detailed, treeChunks, queue: jobs.length - done + this.pending.size };
+    this.stats = { tiles: this.tiles.length, chunks: activeChunks, chunksDetailed: detailed, treeChunks, queue: jobs.length - done + this.pending.size, near };
   }
 
   /** True when nothing is waiting to be built (used by tests and the loading screen). */
   get idle() { return this.stats.queue === 0; } // -1 until the first update
+  /** True when the ground around the focus is fully built (farther chunks may still be streaming). */
+  get nearReady() { return this.stats.near === 0; }
 
   private buildChunkTerrain(c: Chunk, cells: number) {
     // Give workers 20 s to load their data; if none is ready by then, build here instead.

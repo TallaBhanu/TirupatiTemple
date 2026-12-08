@@ -136,3 +136,6 @@ html, body { overscroll-behavior: none; -webkit-user-select: none; user-select: 
   .hud-loc div:nth-child(n+4) { display: none; }
   .rotate-hint { top: 30% !important; }
 }
+/* Brief fade after jumping to a place, while the ground there loads. */
+.jump-fade { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #120d08; color: #f3d27a; font-size: 16px; letter-spacing: 0.05em; opacity: 0; pointer-events: none; transition: opacity 0.35s; z-index: 5; }
+.jump-fade.on { opacity: 1; transition: opacity 0.12s; }
