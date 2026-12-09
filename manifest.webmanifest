@@ -1,0 +1,18 @@
+{
+  "name": "Tirumala 2026 — Seven Hills",
+  "short_name": "Tirumala 2026",
+  "description": "Walk the Alipiri steps or drive the ghat road to Tirumala in a 3D world built from real terrain and map data. Unofficial fan project; not affiliated with TTD.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#120d08",
+  "theme_color": "#3b2a17",
+  "categories": ["games", "travel", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
